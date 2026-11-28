@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Introduction to React and Basic Concepts | React Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM
+   ============================================================ */
+:root{
+  --ink:#2c353b;
+  --ink-soft:#566169;
+  --paper:#fafbfc;
+  --paper-2:#eef2f5;
+  --surface:#ffffff;
+  --stage:#222b32;
+  --stage-2:#2f3b44;
+  --teal:#0694d1;
+  --teal-d:#0574a4;
+  --teal-l:#e6f4fb;
+  --coral:#e08a3c;
+  --coral-l:#fdf0e2;
+  --amber:#e0a32e;
+  --amber-l:#fcf3dc;
+  --green:#2f8b62;
+  --green-l:#e0f1e8;
+  --red:#c0473f;
+  --red-l:#f8e3e1;
+  --blue:#3c6bb0;
+  --blue-l:#e6eefb;
+  --line:#dfe5e9;
+  --muted:#7b8791;
+  --shadow:0 24px 60px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.18);
+  --radius:18px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --font-hand:'Caveat',cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font-body);
+  background:var(--stage);
+  background-image:radial-gradient(1200px 600px at 50% -10%,#243241 0%,transparent 60%);
+  color:var(--ink);
+  overflow:hidden;
+  height:100vh;
+}
+button{font-family:inherit;cursor:pointer}
+
+#deck{position:relative;height:100vh;width:100vw;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:18px 22px 62px;align-items:flex-start;justify-content:center}
+.slide.active{display:flex;animation:slideIn .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+.sheet{
+  position:relative;width:min(1600px,100%);height:100%;
+  background:var(--paper);
+  background-image:linear-gradient(rgba(255,255,255,.55) 1px,transparent 1px),radial-gradient(circle at 12% 8%,rgba(6,148,209,.035),transparent 40%);
+  background-size:100% 28px,100% 100%;
+  border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.6);
+}
+.sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 78%,var(--amber) 78%,var(--coral) 100%)}
+.sheet-inner{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:26px 38px 22px;scrollbar-width:thin;scrollbar-color:#cbd5dc transparent}
+.sheet-inner::-webkit-scrollbar{width:8px}
+.sheet-inner::-webkit-scrollbar-thumb{background:#cbd5dc;border-radius:8px}
+
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);background:var(--teal-l);padding:6px 12px;border-radius:100px;margin-bottom:14px}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.15;margin:0}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,38px);letter-spacing:-.015em}
+h3{font-size:19px}
+h4{font-size:15px}
+.subtitle{font-size:15px;color:var(--ink-soft);margin:10px 0 0;max-width:820px;line-height:1.55}
+.lead{font-size:16px;line-height:1.7;color:var(--ink-soft)}
+p{line-height:1.6}
+strong{color:var(--ink);font-weight:700}
+.hl{background:linear-gradient(transparent 62%,rgba(217,149,47,.32) 62%);font-weight:700}
+.hl-teal{background:linear-gradient(transparent 62%,rgba(6,148,209,.18) 62%);font-weight:700}
+code.inline{font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--teal-d)}
+.head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+.head-row .num{font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:5px 12px;background:var(--surface)}
+
+.sheet-foot{position:relative;flex:0 0 44px;width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-top:1px solid var(--line);background:rgba(250,247,241,.9);backdrop-filter:blur(4px);font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.sheet-foot .brand{display:flex;align-items:center;gap:9px}
+.brand-logo{height:19px;width:auto;display:block;background:#fff;border-radius:4px;padding:2px 5px;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.hero-logo{display:inline-block;background:#fff;border-radius:14px;padding:14px 22px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.hero-logo img{display:block;width:205px;height:auto}
+.divider-logo{position:absolute;left:46px;top:30px;background:#fff;border-radius:10px;padding:8px 14px;box-shadow:0 8px 22px rgba(0,0,0,.3);z-index:3}
+.divider-logo img{display:block;width:150px;height:auto}
+.page-num{font-variant-numeric:tabular-nums}
+
+.dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:50;background:rgba(20,27,36,.86);border:1px solid rgba(255,255,255,.12);padding:8px 12px;border-radius:100px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nav-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:17px;display:grid;place-items:center;transition:.2s}
+.nav-btn:hover{background:var(--teal);border-color:var(--teal);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.progress-track{width:min(36vw,300px);height:5px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#8ad4f0);border-radius:100px;transition:width .35s ease}
+.dock-count{color:#cfd8e0;font-size:12px;font-variant-numeric:tabular-nums;min-width:52px;text-align:center;font-weight:600}
+.hint-key{color:#7d8b98;font-size:11px;padding:0 4px;white-space:nowrap}
+.dots{display:flex;gap:5px;align-items:center;max-width:min(30vw,260px);overflow:hidden}
+.dot-btn{width:7px;height:7px;border-radius:50%;border:none;background:rgba(255,255,255,.25);padding:0;transition:.2s;flex:0 0 auto}
+.dot-btn:hover{background:#fff;transform:scale(1.3)}
+.dot-btn.active{background:var(--amber);width:20px;border-radius:100px}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.25,1)}
+.slide.active .reveal{opacity:1;transform:none}
+.slide.active .reveal:nth-child(1){transition-delay:.05s}
+.slide.active .reveal:nth-child(2){transition-delay:.12s}
+.slide.active .reveal:nth-child(3){transition-delay:.19s}
+.slide.active .reveal:nth-child(4){transition-delay:.26s}
+.slide.active .reveal:nth-child(5){transition-delay:.33s}
+.slide.active .reveal:nth-child(6){transition-delay:.40s}
+
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;box-shadow:0 2px 0 rgba(24,36,48,.03);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card.hoverable{cursor:pointer}
+.card.hoverable:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(24,36,48,.1);border-color:#c9d8d5}
+.card .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;margin-bottom:12px;background:var(--teal-l);color:var(--teal-d)}
+.card h3{margin-bottom:6px}
+.card p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.55}
+
+.word{position:relative;cursor:pointer;user-select:none;text-align:center;background:var(--surface);border:2px dashed var(--line);border-radius:16px;padding:20px 16px;transition:.25s}
+.word:hover{border-color:var(--teal);transform:translateY(-3px)}
+.word .big{font-family:var(--font-head);font-size:30px;font-weight:700;color:var(--teal-d);letter-spacing:-.02em}
+.word .def{display:none;margin-top:10px;font-size:13.5px;color:var(--ink-soft);line-height:1.5}
+.word.revealed{border-style:solid;background:var(--teal-l)}
+.word.revealed .def{display:block;animation:fade .3s}
+.word .tap{display:block;font-size:11px;color:var(--muted);margin-top:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.vs{display:grid;grid-template-columns:1fr 40px 1fr;gap:10px;align-items:stretch}
+@media(max-width:780px){.vs{grid-template-columns:1fr}}
+.vs .arrow-mid{display:grid;place-items:center;font-size:22px;color:var(--muted)}
+.panel{border-radius:14px;padding:16px 18px;border:1px solid;transition:.25s}
+.panel.bad{background:var(--red-l);border-color:#f0c4c0}
+.panel.good{background:var(--green-l);border-color:#bfe0cf}
+.panel:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(24,36,48,.08)}
+.panel .tag{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;margin-bottom:9px}
+.panel.bad .tag{color:var(--red)}
+.panel.good .tag{color:var(--green)}
+.panel .tag .x,.panel .tag .v{font-size:13px}
+.panel .txt{font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--ink)}
+.panel.bad .txt{opacity:.72;text-decoration:line-through;text-decoration-color:rgba(192,71,63,.4)}
+.panel .note{font-size:12px;color:var(--ink-soft);margin-top:10px;line-height:1.5}
+
+.flow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.fnode{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:11px;padding:10px 13px;text-align:center;min-width:96px;box-shadow:0 3px 8px rgba(24,36,48,.05)}
+.fnode .n{display:block;font-family:var(--font-head);font-size:13px;font-weight:700}
+.fnode .s{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.farr{color:var(--coral);font-weight:800;font-size:18px}
+.fnode.alt{border-top-color:var(--amber)}
+.fnode.alt2{border-top-color:var(--blue)}
+
+.code-wrap{position:relative;margin:12px 0 0}
+.code-head{display:flex;align-items:center;justify-content:space-between;background:var(--stage-2);color:#a9b6c2;padding:7px 12px;border-radius:10px 10px 0 0;font-size:11px;font-family:var(--font-mono)}
+.code-head .file{color:#79cdf5}
+.copy-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cfd8e0;border-radius:6px;padding:3px 9px;font-size:10.5px;transition:.2s}
+.copy-btn:hover{background:var(--teal);color:#fff}
+pre{margin:0;background:#0f1620;color:#dbe4ec;border-radius:0 0 10px 10px;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:12px;line-height:1.65;scrollbar-width:thin}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#5f7183;font-style:italic}pre .f{color:#82aaff}pre .n{color:#f78c6c}pre .hl2{background:rgba(6,148,209,.22);display:inline-block;width:100%}
+
+details.note{margin-top:12px;border:1px solid var(--line);border-radius:11px;background:var(--amber-l);overflow:hidden}
+details.note summary{cursor:pointer;padding:10px 14px;font-size:12.5px;font-weight:700;color:#8a5e12;list-style:none;display:flex;align-items:center;gap:9px}
+details.note summary::-webkit-details-marker{display:none}
+details.note summary::before{content:"▸";transition:.2s;display:inline-block;font-size:12px}
+details.note[open] summary::before{transform:rotate(90deg)}
+details.note .body{padding:0 14px 13px;font-size:12.5px;color:#6d521f;line-height:1.6;border-top:1px dashed #e6cd96;padding-top:10px;margin:0 14px;padding-left:0;padding-right:0}
+details.note.teal{background:var(--teal-l)}
+details.note.teal summary{color:var(--teal-d)}
+details.note.teal .body{color:#1c5f80;border-top-color:#bcdfe9}
+
+.scribble{font-family:var(--font-hand);color:var(--coral);font-size:21px;line-height:1.2;transform:rotate(-2deg);display:inline-block}
+.sticky{background:#fff6cf;border:1px solid #ecdc9a;border-radius:4px;box-shadow:2px 4px 10px rgba(120,90,20,.14);padding:12px 14px;font-family:var(--font-hand);font-size:19px;color:#6b5410;transform:rotate(-1.5deg);position:relative}
+.sticky::before{content:"";position:absolute;top:-8px;left:42%;width:52px;height:16px;background:rgba(230,210,140,.6);transform:rotate(2deg)}
+
+.term{border-bottom:2px dotted var(--teal);cursor:help;position:relative;color:var(--teal-d);font-weight:600}
+.term .tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%) translateY(6px);background:var(--ink);color:#fff;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:400;width:230px;text-align:left;line-height:1.5;opacity:0;pointer-events:none;transition:.2s;z-index:20;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.term:hover .tip,.term:focus .tip{opacity:1;transform:translateX(-50%) translateY(0)}
+.term .tip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--ink-soft)}
+.chip.teal{background:var(--teal-l);border-color:#bcdfe9;color:var(--teal-d)}
+.chip.coral{background:var(--coral-l);border-color:#f0c9bd;color:#9b4327}
+.chip.amber{background:var(--amber-l);border-color:#ecd39a;color:#8a5e12}
+.chip.red{background:var(--red-l);border-color:#f0c4c0;color:var(--red)}
+.bignum{font-family:var(--font-head);font-size:46px;font-weight:700;color:var(--teal);line-height:1}
+
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+table.tbl th{background:var(--ink);color:#fff;text-align:left;padding:9px 12px;font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+table.tbl td{border-bottom:1px solid var(--line);padding:9px 12px;vertical-align:top;line-height:1.45}
+table.tbl tr:nth-child(even) td{background:rgba(242,237,227,.5)}
+table.tbl td:first-child{font-weight:600;color:var(--ink)}
+table.tbl code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d)}
+
+.tree{font-family:var(--font-mono);font-size:12.5px;line-height:1.9;background:var(--stage-2);color:#c9d4de;border-radius:10px;padding:14px 18px;overflow-x:auto}
+.tree .folder{color:#82aaff}.tree .file{color:#c3e88d}.tree .mark{color:#f78c6c;font-weight:700}
+.tree .indent{padding-left:20px}
+
+.anatomy{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+@media(max-width:820px){.anatomy{grid-template-columns:1fr}}
+.prompt-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 6px 18px rgba(24,36,48,.06);position:relative}
+.seg{display:block;border-radius:8px;padding:8px 11px;margin:5px 0;font-family:var(--font-mono);font-size:11.5px;line-height:1.5;transition:.25s;cursor:default;border-left:4px solid}
+.seg:hover,.seg.lit{transform:translateX(4px);box-shadow:0 4px 12px rgba(0,0,0,.09)}
+.seg.action{background:var(--teal-l);border-color:var(--teal)}
+.seg.what{background:var(--blue-l);border-color:var(--blue)}
+.seg.where{background:var(--amber-l);border-color:var(--amber)}
+.seg.constraints{background:var(--coral-l);border-color:var(--coral)}
+.legend{display:flex;flex-direction:column;gap:8px}
+.leg{display:flex;gap:11px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;transition:.2s}
+.leg:hover,.leg.lit{transform:translateX(4px);border-color:var(--teal);box-shadow:0 6px 16px rgba(24,36,48,.08)}
+.leg .b{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--font-head);font-weight:700;color:#fff;font-size:14px;flex:0 0 auto}
+.leg.a .b{background:var(--teal)}.leg.w .b{background:var(--blue)}.leg.h .b{background:var(--amber)}.leg.c .b{background:var(--coral)}
+.leg .t{font-size:12.5px;line-height:1.4}
+.leg .t b{display:block;font-size:13px}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:100px;padding:7px 14px;font-size:12px;font-weight:700;transition:.2s}
+.tab:hover{border-color:var(--teal)}
+.tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tab-body{display:none;animation:fade .3s}
+.tab-body.active{display:block}
+
+.quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:12px}
+.quiz-q .q{font-size:13.5px;font-weight:700;margin-bottom:10px}
+.opts{display:grid;gap:7px}
+.opt{border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:12.5px;cursor:pointer;transition:.18s;background:var(--paper)}
+.opt:hover{border-color:var(--teal);background:var(--teal-l)}
+.opt.correct{background:var(--green-l);border-color:var(--green);color:var(--green);font-weight:700}
+.opt.wrong{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.expl{display:none;margin-top:9px;font-size:12px;color:var(--ink-soft);border-left:3px solid var(--amber);padding-left:10px;line-height:1.5}
+.expl.show{display:block;animation:fade .3s}
+
+.slide.divider .sheet{background:var(--ink);border-color:#2a3947}
+.slide.divider .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0)}
+.slide.divider .sheet-inner{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background-image:radial-gradient(600px 400px at 85% 40%,rgba(6,148,209,.28),transparent 70%)}
+.slide.divider h2{color:#fff;font-size:clamp(38px,6vw,72px);letter-spacing:-.03em;max-width:820px}
+.slide.divider .kicker{background:rgba(255,255,255,.1);color:#8fd4f5}
+.slide.divider .subtitle{color:#9fb0bd;font-size:17px}
+.slide.divider .big-index{position:absolute;right:46px;top:60px;font-family:var(--font-head);font-size:180px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.slide.divider .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+
+.slide.title .sheet{background:var(--ink)}
+.slide.title .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber))}
+.slide.title .sheet-inner{display:flex;flex-direction:column;justify-content:center;background-image:radial-gradient(700px 500px at 80% 30%,rgba(6,148,209,.3),transparent 70%),radial-gradient(500px 400px at 10% 90%,rgba(224,138,60,.18),transparent 70%)}
+.slide.title .badge{display:inline-flex;gap:10px;align-items:center;color:#8fd4f5;font-weight:700;letter-spacing:.18em;font-size:12px;text-transform:uppercase;margin-bottom:18px}
+.slide.title .badge .ln{width:34px;height:2px;background:var(--amber)}
+.slide.title h1{color:#fff;max-width:900px}
+.slide.title h1 .em{color:#69c6f2}
+.slide.title h2{color:#fff;max-width:900px}
+.slide.title .sub{color:#b7c4cf;font-size:18px;margin-top:18px;max-width:680px;line-height:1.6}
+.slide.title .meta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.slide.title .meta .m{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:8px 15px;color:#d6e0e7;font-size:12.5px;font-weight:600}
+.slide.title .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+.slide.title .orbit{position:absolute;right:6%;top:50%;transform:translateY(-50%);width:250px;height:250px;opacity:.5}
+@media(max-width:900px){.slide.title .orbit{display:none}}
+
+.bullets{list-style:none;padding:0;margin:10px 0;display:grid;gap:9px}
+.bullets li{position:relative;padding-left:26px;font-size:13.5px;color:var(--ink-soft);line-height:1.55}
+.bullets li::before{content:"";position:absolute;left:2px;top:8px;width:9px;height:9px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+.bullets.coral li::before{background:var(--coral)}
+.bullets.amber li::before{background:var(--amber)}
+.callout{border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 10px 10px 0;padding:12px 16px;font-size:13px;color:#185d7d;line-height:1.55}
+.callout.coral{border-color:var(--coral);background:var(--coral-l);color:#8c4129}
+.callout.amber{border-color:var(--amber);background:var(--amber-l);color:#7a5616}
+.section-band{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-l);border-left:4px solid var(--teal);border-radius:6px;padding:7px 11px;margin-bottom:12px;line-height:1.45}
+.subhead{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:14px 0 8px;line-height:1.4}
+
+.interactive-head{cursor:pointer;user-select:none;transition:background .18s,border-color .18s,color .18s}
+.section-band.interactive-head{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;max-width:100%}
+.subhead.interactive-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.interactive-head:hover{background:var(--blue-l);border-color:var(--blue);color:var(--teal-d)}
+.interactive-head .chev{font-size:12px;line-height:1;opacity:.65;transition:transform .2s;flex:none}
+.interactive-head[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.collapse-body{animation:fade .25s}
+.collapse-body.collapsed{display:none}
+.bullets li{cursor:pointer;border-radius:6px;padding-right:6px;transition:background .16s,color .16s,opacity .16s}
+.bullets li:hover{background:var(--paper-2)}
+.bullets li.done{color:var(--muted);text-decoration:line-through;opacity:.72}
+.bullets li.done::before{background:var(--green);transform:rotate(45deg) scale(1.15)}
+.fnode,.tbl tbody tr,.card:not([data-goto]){cursor:pointer}
+.fnode{transition:transform .16s,box-shadow .16s,border-color .16s,background .16s}
+.fnode:hover{transform:translateY(-2px);border-color:var(--teal)}
+.fnode.active-step{background:var(--teal-l);border-color:var(--teal);box-shadow:0 0 0 3px rgba(6,148,209,.16),0 6px 14px rgba(24,36,48,.12)}
+.fnode.active-step .n{color:var(--teal-d)}
+.tbl tbody tr{transition:background .15s,box-shadow .15s}
+.tbl tbody tr:hover{background:var(--teal-l)}
+.tbl tbody tr.row-active{background:var(--blue-l);box-shadow:inset 3px 0 var(--teal)}
+.card:not([data-goto]){transition:border-color .16s,box-shadow .16s}
+.card.card-focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(6,148,209,.14)}
+.mini-head{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.spacer{height:14px}
+.center{text-align:center}
+.kbd{font-family:var(--font-mono);font-size:10px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:#cfd8e0}
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  #deck{height:auto}
+  .slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}
+  .dock{display:none}
+  .sheet{box-shadow:none;border-radius:0}
+}
+/* ============================================================
+   IMAGE ILLUSTRATIONS (external reference screenshots)
+   ============================================================ */
+.illus{display:block;max-width:100%;max-height:290px;margin:8px auto;border:1px solid var(--line);border-radius:12px;background:#fff;object-fit:contain;cursor:zoom-in;transition:transform .2s,box-shadow .2s}
+.illus:hover{transform:scale(1.015);box-shadow:0 12px 26px rgba(24,36,48,.16)}
+.illus-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+.illus-row .illus{flex:1 1 220px;max-height:190px}
+.illus-cap{font-size:10.5px;color:var(--muted);text-align:center;margin-top:4px;line-height:1.4}
+.illus-frame{background:var(--paper-2);border:1px dashed var(--line);border-radius:12px;padding:10px;text-align:center}
+.illus-frame .illus{margin:0 auto}
+
+/* ============================================================
+   VISUAL REFINEMENTS
+   ============================================================ */
+html,body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.sheet{
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(rgba(6,148,209,.10) 1px,transparent 1px),
+    radial-gradient(760px 460px at 88% 2%,rgba(6,148,209,.07),transparent 70%),
+    linear-gradient(180deg,#ffffff 0%,var(--paper) 46%);
+  background-size:22px 22px,100% 100%,100% 100%;
+}
+.sheet-inner{scrollbar-color:#b9c8d2 transparent}
+.sheet-inner::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b9c8d2,#9fb2be)}
+
+.head-row{margin-bottom:20px}
+.head-row h2{position:relative;padding-bottom:12px}
+.head-row h2::after{content:"";position:absolute;left:0;bottom:0;width:58px;height:4px;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.head-row .num{background:linear-gradient(180deg,#fff,var(--paper-2));box-shadow:0 2px 6px rgba(24,36,48,.06)}
+.kicker{box-shadow:0 2px 8px rgba(6,148,209,.14)}
+
+.callout{border-radius:0 14px 14px 0;padding:13px 17px;box-shadow:0 4px 14px rgba(24,36,48,.05)}
+.callout.coral,.callout.amber{box-shadow:0 4px 14px rgba(224,138,60,.10)}
+
+.section-band{background:linear-gradient(90deg,var(--teal-l),rgba(255,255,255,.9));border-left:5px solid var(--teal);border-radius:100px;padding:8px 14px;box-shadow:0 4px 12px rgba(6,148,209,.12)}
+.section-band::before{content:"◈";color:var(--teal);font-size:12px;margin-right:8px}
+.section-band.interactive-head{justify-content:flex-start}
+.section-band.interactive-head .chev{margin-left:auto}
+.subhead{border-left:4px solid var(--teal);border-radius:0 8px 8px 0;background:linear-gradient(90deg,rgba(230,244,251,.85),transparent);padding:8px 12px;color:var(--teal-d)}
+.subhead::before{content:"▸";color:var(--teal);margin-right:8px;font-size:11px}
+.subhead.interactive-head{justify-content:flex-start}
+.subhead.interactive-head .chev{margin-left:auto}
+
+.card{position:relative;overflow:hidden;border-radius:16px;padding:20px 18px 17px;box-shadow:0 3px 0 rgba(24,36,48,.03),0 8px 20px rgba(24,36,48,.045)}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber));opacity:.85}
+.card .ico{border-radius:12px;box-shadow:0 4px 10px rgba(6,148,209,.16)}
+.card.hoverable:hover{box-shadow:0 16px 34px rgba(24,36,48,.12)}
+
+.bullets{gap:10px}
+.bullets li{padding:6px 10px 6px 30px;border-radius:9px;line-height:1.6}
+.bullets li::before{left:10px;top:12px;width:9px;height:9px;box-shadow:0 0 0 4px rgba(6,148,209,.12)}
+.bullets.coral li::before{box-shadow:0 0 0 4px rgba(224,138,60,.14)}
+.bullets.amber li::before{box-shadow:0 0 0 4px rgba(224,138,60,.14)}
+
+.opt{position:relative;padding:11px 38px 11px 14px;border-radius:11px;background:linear-gradient(180deg,#fff,var(--paper-2));font-weight:600;color:var(--ink-soft)}
+.opt::after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;border:2px solid var(--line);border-radius:50%;transition:.18s}
+.opt.correct::after{content:"✓";border-color:var(--green);background:var(--green);color:#fff;font-size:11px;display:grid;place-items:center;line-height:1}
+.opt:hover{transform:translateX(2px)}
+
+.flow{gap:10px;margin:10px 0}
+.fnode{border-radius:13px;padding:11px 15px;min-width:104px;background:linear-gradient(180deg,#fff,var(--paper-2))}
+.fnode .n{font-size:13.5px}
+.farr{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--coral-l);color:var(--coral);font-size:15px;box-shadow:0 2px 6px rgba(224,138,60,.18)}
+
+table.tbl{border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(24,36,48,.05)}
+table.tbl th{background:linear-gradient(90deg,var(--ink),#3b4a55);padding:11px 13px}
+table.tbl th:first-child{border-top-left-radius:12px}
+table.tbl th:last-child{border-top-right-radius:12px}
+table.tbl td{padding:11px 13px}
+table.tbl tbody tr:last-child td{border-bottom:none}
+table.tbl tbody tr:nth-child(even) td{background:rgba(230,238,251,.42)}
+
+.code-wrap{margin-top:12px;border-radius:11px;box-shadow:0 8px 18px rgba(0,0,0,.14)}
+.code-head{border-radius:11px 11px 0 0;padding:8px 13px;background:linear-gradient(90deg,#2b3a45,var(--stage-2))}
+pre{border-radius:0 0 11px 11px;padding:15px 17px;border-top:1px solid #1b2833}
+
+.illus-frame{background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 22px rgba(24,36,48,.07)}
+.illus{border-radius:14px;border:1px solid var(--line);box-shadow:0 10px 24px rgba(24,36,48,.12)}
+.illus-cap{font-weight:600;color:var(--ink-soft)}
+.prompt-card{border-radius:16px;box-shadow:0 8px 22px rgba(24,36,48,.08);padding:18px}
+
+
+/* ============================================================
+   CLEAN LAYOUT — readability pass
+   ============================================================ */
+.sheet{background:#fff;background-image:linear-gradient(180deg,#fff 0%,var(--paper) 100%)}
+.sheet::before{height:4px}
+.sheet-inner{padding:24px 38px 20px}
+.kicker{box-shadow:none;font-size:10px;padding:5px 10px;margin-bottom:10px}
+.head-row{margin-bottom:14px;align-items:center}
+.head-row h2{font-size:clamp(22px,2.4vw,30px);padding-bottom:9px}
+.head-row h2::after{width:46px;height:3px}
+.head-row .num{font-size:11px;padding:4px 10px;box-shadow:none}
+.subtitle{font-size:13.5px;margin-top:7px;line-height:1.45}
+
+.section-band{background:var(--teal-l);border-left:4px solid var(--teal);border-radius:8px;padding:7px 12px;box-shadow:none;font-size:10px}
+.section-band::before{content:none}
+.subhead{text-transform:none;letter-spacing:0;font-size:12px;font-weight:700;color:var(--teal-d);background:transparent;border-left:3px solid var(--teal);border-radius:0;padding:4px 0 4px 11px;margin:14px 0 7px;line-height:1.35}
+.subhead::before{content:none}
+.interactive-head .chev{font-size:10px;opacity:.5}
+
+.callout{font-size:12.5px;padding:10px 14px;border-radius:0 10px 10px 0;box-shadow:none;line-height:1.5}
+.bullets{gap:6px;margin:8px 0}
+.bullets li{font-size:12.5px;line-height:1.45;padding:4px 8px 4px 26px}
+.bullets li::before{top:9px;left:9px;width:8px;height:8px;box-shadow:none}
+.bullets:has(li:nth-child(5)),.opts:has(.opt:nth-child(5)){columns:2;column-gap:24px}
+.bullets li,.opt{break-inside:avoid}
+.opts{gap:6px}
+.opt{font-size:12px;padding:7px 32px 7px 12px;border-radius:8px;background:var(--paper);font-weight:500;box-shadow:none}
+.opt::after{width:14px;height:14px;right:10px}
+.opt.correct::after{font-size:10px}
+.opt:hover{transform:none}
+
+.card{border-radius:12px;padding:14px;box-shadow:0 1px 0 rgba(24,36,48,.03)}
+.card::before{content:none}
+.card .ico{width:32px;height:32px;font-size:16px;margin-bottom:9px;border-radius:9px;box-shadow:none}
+.card h3{font-size:16px}
+.card p{font-size:12.5px}
+
+.flow{gap:8px;margin:8px 0}
+.fnode{min-width:88px;padding:8px 11px;border-radius:10px;background:var(--surface);box-shadow:0 2px 6px rgba(24,36,48,.04)}
+.fnode .n{font-size:12px}
+.fnode .s{font-size:9.5px}
+.farr{width:22px;height:22px;font-size:13px;background:transparent;box-shadow:none}
+
+table.tbl{font-size:12px;border-radius:10px;box-shadow:none;border:1px solid var(--line)}
+table.tbl th{background:var(--ink);padding:8px 10px;font-size:10px}
+table.tbl td{padding:8px 10px}
+table.tbl tbody tr:nth-child(even) td{background:rgba(238,242,245,.6)}
+
+.code-wrap{margin-top:8px;box-shadow:none;border-radius:8px}
+.code-head{border-radius:8px 8px 0 0;padding:6px 11px;background:var(--stage-2)}
+pre{border-radius:0 0 8px 8px;padding:12px 14px;font-size:11.5px;box-shadow:none}
+
+.illus-frame{border-radius:12px;padding:10px;box-shadow:none;background:var(--paper-2)}
+.illus{max-height:240px;border-radius:10px;box-shadow:0 6px 16px rgba(24,36,48,.10)}
+.illus-cap{font-size:10px}
+.prompt-card{border-radius:12px;padding:14px;box-shadow:none}
+.bignum{font-size:38px}
+.chip{padding:5px 10px;font-size:11px}
+
+.interactive-head[aria-expanded="false"]{margin-top:10px;margin-bottom:4px;background:var(--paper-2);border-radius:8px}
+
+/* ============================================================
+   INTERACTIVE CONTENT COMPONENTS
+   ============================================================ */
+pre{white-space:pre-wrap;word-break:break-word}
+.panel.bad .txt{text-decoration:none;opacity:1}
+.tap-card{
+  background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:12px;padding:12px 15px;font-size:13px;line-height:1.55;color:var(--ink-soft);
+  cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s
+}
+.tap-card:hover{background:var(--teal-l);border-color:#bcdfe9;transform:translateY(-1px)}
+.tap-card.selected{background:var(--teal-l);border-color:var(--teal);box-shadow:0 0 0 3px rgba(6,148,209,.14);color:var(--ink)}
+.span2{grid-column:1 / -1}
+.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0}
+.step-card{display:flex;gap:10px;align-items:flex-start;min-height:64px}
+.step-card .step-n{
+  flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:11px;font-weight:700
+}
+.tabset{margin-top:8px}
+.tabbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.tabbar button{
+  border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);
+  border-radius:100px;padding:6px 13px;font-size:12px;font-weight:700;transition:.18s
+}
+.tabbar button:hover{border-color:var(--teal);color:var(--teal-d)}
+.tabbar button.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.tabpanel{display:none;animation:fade .25s}
+.tabpanel.active{display:block}
+.code-pair{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.28fr);gap:14px;align-items:start}
+.reveal-toggle{
+  display:inline-flex;align-items:center;gap:7px;margin-top:9px;border:1px solid var(--line);
+  background:var(--paper-2);color:var(--teal-d);border-radius:100px;padding:6px 12px;
+  font-size:11px;font-weight:800;letter-spacing:.03em;transition:.18s
+}
+.reveal-toggle:hover{background:var(--teal-l);border-color:var(--teal)}
+.reveal-toggle::after{content:"▸";font-size:11px;transition:transform .18s}
+.reveal-toggle[aria-expanded="true"]::after{transform:rotate(90deg)}
+.reveal-body{display:none;margin-top:8px;animation:fade .25s}
+.reveal-body.open{display:block}
+.test-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;
+  box-shadow:0 1px 0 rgba(24,36,48,.03)
+}
+.test-card .prompt-card{margin-top:6px}
+.test-card .reveal-body .callout{margin-bottom:6px}
+@media(max-width:1050px){
+  .code-pair{grid-template-columns:1fr}
+  .step-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){.step-grid{grid-template-columns:1fr}}
+
+
+/* ============================================================
+   FONT LEGIBILITY PASS
+   ============================================================ */
+html,body{font-size:16px}
+.slide{padding:16px 18px 60px}
+.sheet{width:min(1700px,100%)}
+.sheet-inner{padding:24px 38px 20px;font-size:15px;line-height:1.6}
+.kicker{font-size:12px;padding:6px 13px}
+.head-row h2{font-size:clamp(24px,2.6vw,34px)}
+.head-row .num{font-size:12px}
+.subtitle{font-size:15px;line-height:1.55}
+.mini-head{font-size:12.5px;letter-spacing:.09em}
+.subhead{font-size:13.5px;font-weight:750;margin:16px 0 9px}
+.callout{font-size:14.5px;padding:12px 16px;line-height:1.6}
+.bullets{gap:8px}
+.bullets li{font-size:14px;line-height:1.55;padding:5px 9px 5px 28px}
+.tap-card{font-size:14px;line-height:1.6;padding:13px 16px}
+.step-card .step-n{width:28px;height:28px;font-size:12px}
+.tabbar button{font-size:13px;padding:7px 15px}
+.prompt-card{font-size:14px;line-height:1.6}
+.panel .tag{font-size:11.5px}
+.panel .txt{font-size:13.5px}
+.panel .note{font-size:13.5px}
+.code-head{font-size:12px}
+pre{font-size:12.75px;line-height:1.65;padding:13px 16px}
+table.tbl{font-size:13.5px}
+table.tbl th{font-size:11.5px;padding:9px 12px}
+table.tbl td{font-size:13.5px;padding:9px 12px}
+.fnode{padding:9px 12px}
+.fnode .n{font-size:13.5px}
+.fnode .s{font-size:11px}
+.reveal-toggle{font-size:12px;padding:7px 14px}
+.test-card{padding:15px}
+.card h3{font-size:17px}
+.card p{font-size:14px}
+.sheet-foot{font-size:12px}
+.dock-count{font-size:13px}
+.hint-key{font-size:12px}
+.slide.title .badge{font-size:13px}
+.slide.title h1{font-size:clamp(40px,5.8vw,68px)}
+.slide.title .sub{font-size:20px}
+.slide.title .meta .m{font-size:14px}
+
+
+/* ============================================================
+   MODULE 8 — MODERN ANIMATED LAYER
+   ============================================================ */
+@keyframes riseIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+.slide.active .tap-card,.slide.active .step-card,.slide.active .illus-frame,.slide.active .metric{animation:riseIn .45s cubic-bezier(.2,.8,.25,1) both}
+.slide.active .grid .tap-card:nth-child(2),.slide.active .step-grid .step-card:nth-child(2){animation-delay:.05s}
+.slide.active .grid .tap-card:nth-child(3),.slide.active .step-grid .step-card:nth-child(3){animation-delay:.1s}
+.slide.active .grid .tap-card:nth-child(4),.slide.active .step-grid .step-card:nth-child(4){animation-delay:.15s}
+.slide.active .illus{animation:riseIn .55s .1s both}
+.role-layout{display:grid;grid-template-columns:minmax(240px,.72fr) minmax(0,1.28fr);gap:14px;align-items:start}
+@media(max-width:1000px){.role-layout{grid-template-columns:1fr}}
+.illus-frame{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--paper-2);text-align:center}
+.illus-cap{font-size:12px;color:var(--muted);text-align:center;margin-top:5px;line-height:1.45}
+.ticket{border-left:5px solid var(--amber)}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.metric .v{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--teal-d);line-height:1.15}
+.metric .l{font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+.bar{height:12px;border-radius:100px;background:var(--paper-2);overflow:hidden;margin-top:7px}
+.bar span{display:block;height:100%;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.reveal-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}
+.reveal-wrap .reveal-body .tap-card{margin-top:7px}
+.slide.active .title .em{animation:riseIn .6s .15s both}
+
+
+/* ============================================================
+   MODULE 9 — HOOK PIPELINE INTERACTION LAYER
+   ============================================================ */
+@keyframes hookRise{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+.slide.active .tap-card,.slide.active .step-card,.slide.active .code-wrap,
+.slide.active .prompt-card,.slide.active .hook-node,.slide.active .scope-card,
+.slide.active .metric{animation:hookRise .45s cubic-bezier(.2,.8,.25,1) both}
+.slide.active .grid .tap-card:nth-child(2),.slide.active .step-grid .step-card:nth-child(2){animation-delay:.05s}
+.slide.active .grid .tap-card:nth-child(3),.slide.active .step-grid .step-card:nth-child(3){animation-delay:.1s}
+.slide.active .grid .tap-card:nth-child(4),.slide.active .step-grid .step-card:nth-child(4){animation-delay:.15s}
+.slide.active .title .em{animation:hookRise .6s .15s both}
+
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:1000px){.two-col{grid-template-columns:1fr}}
+
+.hook-chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:9px;margin-top:9px}
+.hook-node{
+  background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:12px;padding:12px 13px;cursor:pointer;transition:.18s
+}
+.hook-node:hover{background:var(--teal-l);border-color:#bcdfe9;transform:translateY(-1px)}
+.hook-node.pre{border-left-color:var(--blue)}
+.hook-node.post{border-left-color:var(--amber)}
+.hook-node.ai{border-left-color:var(--coral)}
+.hook-node .hn{display:block;font-family:var(--font-head);font-size:13.5px;font-weight:800;color:var(--ink)}
+.hook-node .hs{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.hook-node.active-step{background:var(--teal-l);border-color:var(--teal);box-shadow:0 0 0 3px rgba(6,148,209,.13)}
+
+.gate{border-left:5px solid var(--coral)}
+.gate.ok{border-left-color:var(--green)}
+.gate.warn{border-left-color:var(--amber)}
+
+.scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+@media(max-width:1000px){.scope-grid{grid-template-columns:1fr}}
+.scope-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+.scope-card .tag2{
+  display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--teal-l);color:var(--teal-d);border-radius:100px;padding:5px 11px;margin-bottom:9px
+}
+.scope-card.user .tag2{background:var(--amber-l);color:#8a5e12}
+
+.mini-flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px}
+.mini-flow span{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+.mini-flow i{font-style:normal;color:var(--coral);font-weight:800}
+
+.error-strip{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-top:8px
+}
+.error-strip div{
+  background:var(--paper-2);border:1px solid var(--line);border-left:4px solid var(--green);
+  border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45
+}
+.error-strip div.fail{border-left-color:var(--coral)}
+.error-strip div b{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+
+.repair{background:var(--amber-l);border:1px solid #ecd39a;border-radius:12px;padding:12px 14px;margin-top:8px}
+.repair .rt{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a5e12;margin-bottom:5px}
+
+</style>
+</head>
+<body>
+<style>
+/* ---- React deck additions ---- */
+.brand-mark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--teal);color:#fff;font-size:12px;font-weight:800;box-shadow:0 2px 7px rgba(6,148,209,.35)}
+.quiz-score{color:#ffe0a3;font-size:12px;font-weight:800;padding:5px 11px;border-radius:100px;background:rgba(224,163,46,.18);border:1px solid rgba(224,163,46,.35);font-variant-numeric:tabular-nums;white-space:nowrap}
+.reset-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:15px;display:grid;place-items:center;transition:.2s}
+.reset-btn:hover{background:var(--amber);border-color:var(--amber)}
+.qnum{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--teal);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:800;margin-right:8px;flex:none}
+.quiz-q .q{display:flex;align-items:center}
+.quiz-q .opt{user-select:none}
+.quiz-q .opt.locked{cursor:default;transform:none!important}
+.quiz-q .opt.locked:hover{border-color:var(--line);background:var(--paper)}
+.quiz-q .expl{font-size:13px}
+.illus{max-height:220px}
+.mini-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mini-links span{background:var(--surface);border:1px solid var(--line);border-radius:100px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--teal-d)}
+</style>
+
+<div id="deck">
+
+<!-- 01 TITLE -->
+<section class="slide title active">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <svg class="orbit" viewBox="0 0 250 250" fill="none" stroke="#69c6f2" stroke-width="1.2">
+        <circle cx="125" cy="125" r="100" opacity=".3"/><circle cx="125" cy="125" r="66" opacity=".45"/>
+        <circle cx="125" cy="125" r="30" opacity=".6"/>
+        <circle cx="125" cy="25" r="7" fill="#69c6f2" stroke="none"/>
+        <circle cx="191" cy="75" r="5" fill="#69c6f2" stroke="none"/>
+        <circle cx="59" cy="185" r="5" fill="#e08a3c" stroke="none"/>
+        <path d="M125 25 A100 100 0 0 1 191 75" stroke="#69c6f2" stroke-width="2"/>
+        <path d="M191 75 A100 100 0 0 1 59 185" stroke="#69c6f2" stroke-width="2"/>
+      </svg>
+      <div class="reveal"><div class="hero-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div></div>
+      <div class="reveal"><div class="badge"><span class="ln"></span> React Training · Module 01</div></div>
+      <div class="reveal"><h1>Introduction to <span class="em">React</span><br>and Basic Concepts</h1></div>
+      <div class="reveal"><p class="sub">An updated, modern introduction explained through the ABC Bank online banking application.</p></div>
+      <div class="reveal">
+        <div class="meta">
+          <span class="m">◈ What is React?</span>
+          <span class="m">◈ Components, JSX, Props &amp; State</span>
+          <span class="m">◈ Vite, React 19 &amp; the ecosystem</span>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">01 / 35</span></div>
+  </div>
+</section>
+
+<!-- 02 ROADMAP -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Roadmap</span><h2>What we will cover</h2><p class="subtitle">Nine topics, one continuous banking example. Click any card to jump to that slide.</p></div>
+        <span class="num">00 · AGENDA</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card hoverable" data-goto="3"><div class="ico">01</div><h3>What is React?</h3><p>Definition, class explanation and modern concepts.</p></div>
+        <div class="card hoverable" data-goto="6"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>History &amp; what is new</h3><p>2011 → 2026, React 19, 19.2 and 19.3.</p></div>
+        <div class="card hoverable" data-goto="8"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>Ecosystem &amp; community</h3><p>Modern tools for a real banking application.</p></div>
+        <div class="card hoverable" data-goto="11"><div class="ico" style="background:var(--coral-l);color:var(--coral)">04</div><h3>Node.js, npm &amp; Vite</h3><p>Toolchain and project setup.</p></div>
+        <div class="card hoverable" data-goto="16"><div class="ico" style="background:var(--green-l);color:var(--green)">05</div><h3>Project structure</h3><p>Files, folders and where code lives.</p></div>
+        <div class="card hoverable" data-goto="19"><div class="ico">06</div><h3>JSX &amp; rendering</h3><p>Rules, expressions and createRoot().</p></div>
+        <div class="card hoverable" data-goto="24"><div class="ico" style="background:var(--blue-l);color:var(--blue)">07</div><h3>Expressions &amp; lists</h3><p>Conditional rendering, map() and keys.</p></div>
+        <div class="card hoverable" data-goto="26"><div class="ico" style="background:var(--amber-l);color:var(--amber)">08</div><h3>Components &amp; props</h3><p>Function vs class, destructuring, PropTypes.</p></div>
+        <div class="card hoverable" data-goto="29"><div class="ico" style="background:var(--coral-l);color:var(--coral)">09</div><h3>Composition &amp; quiz</h3><p>Build a dashboard, then test yourself.</p></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:12px">Running example: <strong>ABC Bank</strong> — login screen, dashboard, balance card, transaction list and money transfer form.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">02 / 35</span></div>
+  </div>
+</section>
+
+<!-- 03 WHAT IS REACT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Foundations</span><h2>1. What is React?</h2><p class="subtitle">Updated explanation for a modern classroom.</p></div>
+        <span class="num">01 · REACT</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="tap-card"><strong>React is an open-source JavaScript library for building user interfaces.</strong></div>
+          <div class="callout" style="margin-top:8px">It was originally developed at Facebook and is now maintained by the React team and the open-source community.</div>
+          <div class="subhead">How to explain it in class</div>
+          <p class="lead">React lets us describe a user interface as a collection of independent pieces, then combine those pieces into one complete application.</p>
+          <div class="mini-links"><span>◈ Library, not a full framework</span><span>◈ Open source</span><span>◈ UI layer</span><span>◈ Component driven</span></div>
+        </div>
+        <div class="illus-frame">
+          <!-- Source: https://images.openai.com/static-rsc-4/Do1eapdJ3Y6KQYVweNlNtlPDtlavMqm6Ge6FFP9JajAP5ZWxsI5hr-vpC4U9XGsKMhGpHhc8-3dSjHQ49bmDqp7LCjlycIQtn0Ii4ZB5wyaxz2fsgDewNluTDvEiWEAnR5bT7prhukbHSWAVXGaGvQK2Cw6bXRnRqsr3n2qLS6AKGgMhmMDriv3ckNLbo2pa?purpose=fullsize -->
+          <img class="illus" src="assets/react-intro.jpg" alt="Illustration of React concepts for building user interfaces">
+          <div class="illus-cap">React — a library for building user interfaces</div>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px">Key idea: build each section separately, then combine them into a complete application.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">03 / 35</span></div>
+  </div>
+</section>
+
+<!-- 04 ABC BANK -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Classroom analogy</span><h2>Imagine ABC Bank's online banking website</h2><p class="subtitle">One application, five separate sections.</p></div>
+        <span class="num">01 · ABC BANK</span>
+      </div>
+      <div class="step-grid reveal">
+        <div class="step-card tap-card"><span class="step-n">1</span><span>A <strong>login screen</strong></span></div>
+        <div class="step-card tap-card"><span class="step-n">2</span><span>A <strong>customer dashboard</strong></span></div>
+        <div class="step-card tap-card"><span class="step-n">3</span><span>An <strong>account balance card</strong></span></div>
+        <div class="step-card tap-card"><span class="step-n">4</span><span>A <strong>transaction list</strong></span></div>
+        <div class="step-card tap-card"><span class="step-n">5</span><span>A <strong>money transfer form</strong></span></div>
+        <div class="step-card tap-card"><span class="step-n">✓</span><span>All combined into <strong>one complete app</strong></span></div>
+      </div>
+      <div class="subhead reveal">How React sees the banking website</div>
+      <div class="flow reveal">
+        <div class="fnode"><span class="n">Login Screen</span><span class="s">component</span></div><span class="farr">→</span>
+        <div class="fnode alt2"><span class="n">Dashboard</span><span class="s">parent component</span></div><span class="farr">→</span>
+        <div class="fnode alt"><span class="n">Balance + Transactions</span><span class="s">child components</span></div><span class="farr">→</span>
+        <div class="fnode"><span class="n">Complete Application</span><span class="s">composition</span></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px">React allows us to build each section separately and combine them into a complete application.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">04 / 35</span></div>
+  </div>
+</section>
+
+<!-- 05 MODERN CONCEPTS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Core ideas</span><h2>Important modern React concepts</h2><p class="subtitle">The vocabulary students should know early.</p></div>
+        <span class="num">01 · CONCEPTS</span>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Component-based architecture</td><td>Build UI using smaller reusable components.</td></tr>
+          <tr><td>Declarative UI</td><td>Describe what the screen should look like; React handles updating it.</td></tr>
+          <tr><td>Virtual DOM</td><td>React's in-memory representation used in its UI update process.</td></tr>
+          <tr><td>One-way data flow</td><td>Data typically flows from parent components to child components through props.</td></tr>
+          <tr><td>Hooks</td><td>Functions such as <code>useState</code> and <code>useEffect</code> that let function components use React features.</td></tr>
+          <tr><td>React Compiler</td><td>A compiler that can automatically optimize component rendering and memoization in supported setups.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout coral reveal" style="margin-top:12px"><strong>Avoid saying:</strong> “React simply updates the entire HTML page whenever something changes.”</div>
+      <div class="callout teal reveal" style="margin-top:7px"><strong>Say instead:</strong> React calculates the necessary UI changes and commits updates to the DOM.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">05 / 35</span></div>
+  </div>
+</section>
+
+<!-- 06 HISTORY -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Timeline</span><h2>History and evolution of React</h2><p class="subtitle">From an internal Facebook project to a mature modern ecosystem.</p></div>
+        <span class="num">02 · HISTORY</span>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>Year</th><th>Development</th></tr></thead>
+        <tbody>
+          <tr><td>2011</td><td>React developed at Facebook.</td></tr>
+          <tr><td>2013</td><td>React open-sourced.</td></tr>
+          <tr><td>2015</td><td>React Native open-sourced.</td></tr>
+          <tr><td>2016</td><td>React 15 released.</td></tr>
+          <tr><td>2017</td><td>React 16 introduced Fiber architecture.</td></tr>
+          <tr><td>2019</td><td>React 16.8 introduced Hooks.</td></tr>
+          <tr><td>2022</td><td>React 18 introduced concurrent rendering capabilities.</td></tr>
+          <tr><td>2024</td><td>React 19 introduced Actions, improved form handling and other features.</td></tr>
+          <tr><td>2025</td><td>React 19.2 introduced Activity, useEffectEvent and Performance Tracks.</td></tr>
+          <tr><td>2026</td><td>React 19.3 introduced View Transitions, Fragment Refs and additional improvements.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout reveal" style="margin-top:10px">Source: Official React release announcements.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">06 / 35</span></div>
+  </div>
+</section>
+
+<!-- 07 WHAT IS NEW -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Recent releases</span><h2>What is new in React 19, 19.2 and 19.3?</h2><p class="subtitle">Select a release tab to see its important developments.</p></div>
+        <span class="num">02 · RELEASES</span>
+      </div>
+      <div class="tabset reveal">
+        <div class="tabbar">
+          <button type="button" data-tab="r19">React 19</button>
+          <button type="button" data-tab="r192">React 19.2</button>
+          <button type="button" data-tab="r193">React 19.3</button>
+        </div>
+        <div class="tabpanel" data-panel="r19">
+          <div class="tap-card">Some important developments in React 19:</div>
+          <ul class="bullets">
+            <li><strong>Actions</strong> for handling asynchronous operations and form submissions.</li>
+            <li><strong>useActionState</strong> for managing action-related state.</li>
+            <li><strong>useOptimistic</strong> for showing optimistic UI updates.</li>
+            <li><strong>use API</strong> for reading supported resources such as promises and contexts.</li>
+            <li>Improved form actions and hooks.</li>
+          </ul>
+        </div>
+        <div class="tabpanel" data-panel="r192">
+          <div class="tap-card">What is new in React 19.2?</div>
+          <ul class="bullets">
+            <li><strong>Activity:</strong> manage UI sections that can be hidden and restored while preserving their state.</li>
+            <li><strong>useEffectEvent:</strong> separate non-reactive event logic from Effects.</li>
+            <li><strong>React Performance Tracks:</strong> better performance profiling.</li>
+          </ul>
+        </div>
+        <div class="tabpanel" data-panel="r193">
+          <div class="tap-card">What is new in React 19.3?</div>
+          <ul class="bullets">
+            <li>View Transitions.</li>
+            <li>Fragment Refs.</li>
+            <li><code>browser()</code> API.</li>
+            <li>Trusted Types support and additional improvements.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:12px">You do <strong>not</strong> need to learn every new feature immediately. First understand <strong>components, JSX, props, state and Hooks</strong>.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">07 / 35</span></div>
+  </div>
+</section>
+
+<!-- 08 DIVIDER -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">03</span>
+      <div class="kicker">Section 03</div>
+      <h2>React ecosystem and community</h2>
+      <p class="subtitle">The modern React ecosystem is much bigger than React itself.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">08 / 35</span></div>
+  </div>
+</section>
+
+<!-- 09 ECOSYSTEM TABLE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Modern tools</span><h2>The ABC Bank technology stack</h2><p class="subtitle">Recommended technology for each application requirement.</p></div>
+        <span class="num">03 · ECOSYSTEM</span>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>Requirement</th><th>Recommended technology</th></tr></thead>
+        <tbody>
+          <tr><td>UI development</td><td>React</td></tr>
+          <tr><td>Development server / build tool</td><td>Vite</td></tr>
+          <tr><td>Navigation</td><td>React Router v7</td></tr>
+          <tr><td>API communication</td><td>Fetch API / Axios</td></tr>
+          <tr><td>Local component state</td><td><code>useState</code></td></tr>
+          <tr><td>Shared state</td><td>Context API / Redux Toolkit / Zustand</td></tr>
+          <tr><td>Server data management</td><td>TanStack Query</td></tr>
+          <tr><td>Form handling</td><td>React Hook Form</td></tr>
+          <tr><td>Form validation</td><td>Zod</td></tr>
+          <tr><td>Styling</td><td>CSS / Tailwind CSS</td></tr>
+          <tr><td>Testing</td><td>Vitest / React Testing Library</td></tr>
+          <tr><td>End-to-end testing</td><td>Playwright</td></tr>
+          <tr><td>Type checking</td><td>TypeScript</td></tr>
+          <tr><td>Production framework</td><td>Next.js / React Router framework</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">09 / 35</span></div>
+  </div>
+</section>
+
+<!-- 10 DISTINCTION -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Perspective</span><h2>Bank analogy and an important distinction</h2><p class="subtitle">Use the right tool for the size of the problem.</p></div>
+        <span class="num">03 · ECOSYSTEM</span>
+      </div>
+      <div class="two-col reveal">
+        <div class="scope-card">
+          <span class="tag2">Bank analogy</span>
+          <div class="tap-card">React is the main banking application interface.</div>
+          <div class="callout" style="margin-top:7px">The other tools are supporting departments that help the application work efficiently.</div>
+          <div class="mini-flow"><span>React = interface</span><i>→</i><span>Router = guidance desk</span><i>→</i><span>Query = records room</span><i>→</i><span>Zod = validation desk</span></div>
+        </div>
+        <div class="scope-card user">
+          <span class="tag2">Important distinction</span>
+          <div class="tap-card">Not every project needs all these libraries.</div>
+          <ul class="bullets">
+            <li>A small application may need only React and Vite.</li>
+            <li>A large banking application may need routing, authentication, form validation, API caching and centralized state management.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="subhead reveal">Official learning resources</div>
+      <div class="chips reveal"><span class="chip teal">React</span><span class="chip teal">Vite</span><span class="chip teal">React Router</span><span class="chip teal">Next.js</span></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">10 / 35</span></div>
+  </div>
+</section>
+
+<!-- 11 NODE AND NPM -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Toolchain</span><h2>4. Installing Node.js and npm</h2><p class="subtitle">What do they do, and what should we install?</p></div>
+        <span class="num">04 · NODE.JS</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="tap-card"><strong>Node.js</strong> runs JavaScript outside the browser and provides the runtime used by our development tools.</div>
+          <div class="tap-card" style="margin-top:8px"><strong>npm</strong> installs and manages project dependencies and executes package scripts.</div>
+          <div class="callout teal" style="margin-top:9px">For our training, install the <strong>current Node.js LTS release</strong>.</div>
+          <div class="code-wrap" style="margin-top:9px">
+            <div class="code-head"><span>Node.js LTS — install steps</span></div>
+<pre>1. Visit Node.js.
+2. Download the LTS version.
+3. Install it.
+4. Open VS Code terminal.
+5. Execute:
+   node -v
+   npm -v</pre>
+          </div>
+        </div>
+        <div class="illus-frame">
+          <!-- Source: https://images.openai.com/static-rsc-4/LD7xxw8NXGL2BCgwe-p03Stk6k0KDIiE_a36Qow7DYEkzJf9ohYEw6jkH5VQ7XRgp4z_P5jgoUQybZAHJhlgAfLKXTxc4wtc_hnJYgnnYr8iv8aWNk-0VgFVCal0Yo-RJJkZONDFmKwnnAoCEydxEWFzO-BRB-wv-f7qWy9ZOYJiRtwYWihfvYpyyKyt-Lv1?purpose=fullsize -->
+          <img class="illus" src="assets/nodejs-lts.jpg" alt="Screenshot of the Node.js LTS download page">
+          <div class="illus-cap">Node.js — choose the current LTS release</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">11 / 35</span></div>
+  </div>
+</section>
+
+<!-- 12 PACKAGE JSON -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Commands</span><h2>Useful commands and package.json</h2><p class="subtitle">Think of package.json as the bank's inventory register.</p></div>
+        <span class="num">04 · NPM</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">Additional useful commands</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>Terminal</span></div>
+<pre>npm help
+npm list
+npm install</pre>
+          </div>
+          <div class="callout" style="margin-top:10px">It contains project information, dependencies and commands — just like an inventory register records what a bank has and what it can do.</div>
+        </div>
+        <div>
+          <div class="subhead">Example package.json</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>package.json</span></div>
+<pre>{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}</pre>
+          </div>
+          <ul class="bullets" style="margin-top:10px">
+            <li><code>npm run dev</code>: starts the development server.</li>
+            <li><code>npm run build</code>: creates production files.</li>
+            <li><code>npm run preview</code>: previews the production build locally.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">12 / 35</span></div>
+  </div>
+</section>
+
+<!-- 13 DIVIDER -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">05</span>
+      <div class="kicker">Section 05</div>
+      <h2>Setting up a React project</h2>
+      <p class="subtitle">Vite instead of Create React App — an important syllabus correction.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">13 / 35</span></div>
+  </div>
+</section>
+
+<!-- 14 VITE SETUP -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Recommended setup</span><h2>Vite instead of Create React App</h2><p class="subtitle">ABC Bank wants a new online banking application — we use a modern starter.</p></div>
+        <span class="num">05 · VITE</span>
+      </div>
+      <div class="callout coral reveal">Create React App was deprecated for new applications on <strong>February 14, 2025</strong>. The React team recommends using a framework or a build tool such as <strong>Vite, Parcel or Rsbuild</strong> instead.</div>
+      <div class="grid g2 reveal" style="margin-top:10px">
+        <div>
+          <div class="subhead">Step 1 · Create project</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>Terminal</span></div>
+<pre>npm create vite@latest abc-bank -- --template react</pre>
+          </div>
+          <div class="subhead">Step 2 · Enter the project</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>Terminal</span></div>
+<pre>cd abc-bank</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">Step 3 · Install dependencies</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>Terminal</span></div>
+<pre>npm install</pre>
+          </div>
+          <div class="subhead">Step 4 · Start the application</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>Terminal</span></div>
+<pre>npm run dev</pre>
+          </div>
+          <div class="subhead">Step 5 · Open the browser</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>Address bar</span></div>
+<pre>http://localhost:5173</pre>
+          </div>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px">Result: a fast development server with Hot Module Replacement, ready for components.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">14 / 35</span></div>
+  </div>
+</section>
+
+<!-- 15 TYPESCRIPT TEMPLATE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Optional next step</span><h2>If you want to use TypeScript</h2><p class="subtitle">A more industry-oriented setup.</p></div>
+        <span class="num">05 · TYPESCRIPT</span>
+      </div>
+      <div class="code-wrap reveal">
+        <div class="code-head"><span>Terminal</span></div>
+<pre>npm create vite@latest abc-bank -- --template react-ts</pre>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px">This creates a React application using TypeScript.</div>
+      <div class="callout amber reveal" style="margin-top:7px"><strong>For beginners:</strong> start with the JavaScript template. Introduce TypeScript after students understand components, props and state.</div>
+      <div class="grid g3 reveal" style="margin-top:12px">
+        <div class="card"><div class="ico">01</div><h3>JavaScript first</h3><p>Focus on the React mental model: components, JSX, props and state.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Then TypeScript</h3><p>Add static type checking once the fundamentals are comfortable.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>Then the ecosystem</h3><p>Routing, forms, data fetching and testing come next.</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">15 / 35</span></div>
+  </div>
+</section>
+
+<!-- 16 PROJECT STRUCTURE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Project structure</span><h2>6. Understanding the Vite project structure</h2><p class="subtitle">What students see after creating the project.</p></div>
+        <span class="num">06 · STRUCTURE</span>
+      </div>
+      <div class="tree reveal"><span class="folder">abc-bank/</span>
+│
+├── <span class="folder">node_modules/</span>
+│
+├── <span class="folder">public/</span>
+│
+├── <span class="folder">src/</span>
+│   ├── <span class="folder">assets/</span>
+│   ├── <span class="file">App.jsx</span>
+│   ├── <span class="file">App.css</span>
+│   ├── <span class="file">index.css</span>
+│   └── <span class="file">main.jsx</span>
+│
+├── <span class="file">index.html</span>
+├── <span class="file">package.json</span>
+├── <span class="file">package-lock.json</span>
+└── <span class="file">vite.config.js</span></div>
+      <div class="callout teal reveal" style="margin-top:10px">Everything the application renders lives in <code>src/</code>; configuration and dependencies live at the project root.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">16 / 35</span></div>
+  </div>
+</section>
+
+<!-- 17 IMPORTANT FILES -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Files</span><h2>Important files and their purpose</h2><p class="subtitle">A quick map of the starter project.</p></div>
+        <span class="num">06 · FILES</span>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>src/</td><td>Main application source code.</td></tr>
+          <tr><td>App.jsx</td><td>Main application component.</td></tr>
+          <tr><td>main.jsx</td><td>Entry point that mounts React into the HTML page.</td></tr>
+          <tr><td>App.css</td><td>Styles for the application.</td></tr>
+          <tr><td>index.css</td><td>Global styles.</td></tr>
+          <tr><td>index.html</td><td>HTML document containing the root element.</td></tr>
+          <tr><td>package.json</td><td>Dependencies and scripts.</td></tr>
+          <tr><td>vite.config.js</td><td>Vite configuration.</td></tr>
+          <tr><td>node_modules/</td><td>Installed packages.</td></tr>
+        </tbody>
+      </table>
+      <div class="subhead reveal">Bank analogy — imagine the bank is a building</div>
+      <div class="mini-flow reveal">
+        <span>index.html = Main building</span><i>→</i><span>main.jsx = Main entrance</span><i>→</i><span>App.jsx = Main manager</span><i>→</i><span>Other components = Departments</span><i>→</i><span>CSS = Interior design</span>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">17 / 35</span></div>
+  </div>
+</section>
+
+<!-- 18 COMPONENT FOLDER STRUCTURE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Organization</span><h2>Modern component folder structure</h2><p class="subtitle">As the application grows, organize components separately.</p></div>
+        <span class="num">06 · FOLDERS</span>
+      </div>
+      <div class="two-col reveal">
+        <div class="tree"><span class="folder">src/</span>
+│
+├── <span class="folder">components/</span>
+│   ├── <span class="file">Header.jsx</span>
+│   ├── <span class="file">Customer.jsx</span>
+│   ├── <span class="file">AccountBalance.jsx</span>
+│   └── <span class="file">Transactions.jsx</span>
+│
+├── <span class="folder">pages/</span>
+│   ├── <span class="file">Dashboard.jsx</span>
+│   └── <span class="file">Login.jsx</span>
+│
+├── <span class="folder">services/</span>
+│   └── <span class="file">accountService.js</span>
+│
+├── <span class="file">App.jsx</span>
+├── <span class="file">main.jsx</span>
+└── <span class="file">index.css</span></div>
+        <div>
+          <div class="tap-card">Components → reusable UI pieces.</div>
+          <div class="tap-card" style="margin-top:7px">Pages → complete screens such as Login and Dashboard.</div>
+          <div class="tap-card" style="margin-top:7px">Services → API calls such as account data.</div>
+          <div class="callout amber" style="margin-top:10px">This is a <strong>recommended organizational pattern</strong>, not a mandatory React structure.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">18 / 35</span></div>
+  </div>
+</section>
+
+<!-- 19 JSX SYNTAX -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> JSX</span><h2>7. Understanding JSX syntax</h2><p class="subtitle">HTML-like markup inside JavaScript.</p></div>
+        <span class="num">07 · JSX</span>
+      </div>
+      <div class="tap-card reveal"><strong>JSX means JavaScript XML.</strong> It is a syntax extension that allows us to write HTML-like markup inside JavaScript.</div>
+      <div class="subhead reveal">Bank example — display the bank name and customer welcome message</div>
+      <div class="code-wrap reveal">
+        <div class="code-head"><span>App.jsx</span></div>
+<pre>function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+      &lt;p&gt;Welcome to Online Banking&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</pre>
+      </div>
+      <div class="callout teal reveal" style="margin-top:9px">Important: JSX is <strong>not HTML</strong>. It is transformed into JavaScript by the development toolchain.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">19 / 35</span></div>
+  </div>
+</section>
+
+<!-- 20 JSX RULES -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Syntax rules</span><h2>Important JSX rules</h2><p class="subtitle">Five rules to remember in every component.</p></div>
+        <span class="num">07 · RULES</span>
+      </div>
+      <div class="subhead reveal">Rule 1 · Return one parent element</div>
+      <div class="vs reveal">
+        <div class="panel bad"><span class="tag"><span class="x">✕</span> Incorrect</span><div class="txt">return (
+  &lt;h1&gt;ABC Bank&lt;/h1&gt;
+  &lt;p&gt;Welcome&lt;/p&gt;
+);</div></div>
+        <div class="arrow-mid">→</div>
+        <div class="panel good"><span class="tag"><span class="v">✓</span> Correct</span><div class="txt">return (
+  &lt;&gt;
+    &lt;h1&gt;ABC Bank&lt;/h1&gt;
+    &lt;p&gt;Welcome&lt;/p&gt;
+  &lt;/&gt;
+);</div></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:7px"><code>&lt;&gt;...&lt;/&gt;</code> is a <strong>Fragment</strong>. It groups elements without adding an extra HTML element.</div>
+      <div class="grid g2 reveal" style="margin-top:10px">
+        <div>
+          <div class="subhead">Rule 2 · className instead of class</div>
+          <div class="code-wrap"><div class="code-head"><span>JSX</span></div>
+<pre>&lt;h1 className="bank-title"&gt;
+  ABC Bank
+&lt;/h1&gt;</pre></div>
+          <div class="subhead">Rule 3 · Close all tags</div>
+          <div class="code-wrap"><div class="code-head"><span>JSX</span></div>
+<pre>&lt;img src="/bank-logo.png"
+     alt="ABC Bank logo" /&gt;</pre></div>
+        </div>
+        <div>
+          <div class="subhead">Rule 4 · camelCase event attributes</div>
+          <div class="code-wrap"><div class="code-head"><span>JSX</span></div>
+<pre>&lt;button onClick={handleClick}&gt;
+  Check Balance
+&lt;/button&gt;</pre></div>
+          <div class="subhead">Rule 5 · JavaScript expressions in curly braces</div>
+          <div class="code-wrap"><div class="code-head"><span>JSX</span></div>
+<pre>&lt;h2&gt;{customerName}&lt;/h2&gt;</pre></div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">20 / 35</span></div>
+  </div>
+</section>
+
+<!-- 21 RENDERING ELEMENTS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Entry point</span><h2>8. Rendering elements — updated React approach</h2><p class="subtitle">Rendering means displaying React components in the browser.</p></div>
+        <span class="num">08 · RENDER</span>
+      </div>
+      <div class="tap-card reveal">In Vite, open <code>src/main.jsx</code>. The modern setup looks like this:</div>
+      <div class="code-wrap reveal">
+        <div class="code-head"><span>src/main.jsx</span></div>
+<pre>import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+
+import App from './App.jsx';
+import './index.css';
+
+createRoot(document.getElementById('root')).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;
+);</pre>
+      </div>
+      <div class="callout teal reveal" style="margin-top:10px">Bank analogy: think of the bank's main entrance. Customers enter through it and reach different departments. Similarly, <code>main.jsx</code> mounts the complete React application.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">21 / 35</span></div>
+  </div>
+</section>
+
+<!-- 22 UNDERSTAND THE CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Code walkthrough</span><h2>Understanding main.jsx and StrictMode</h2><p class="subtitle">Line by line, with a development-only caution.</p></div>
+        <span class="num">08 · RENDER</span>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>Code</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>StrictMode</code></td><td>Helps identify potential problems during development.</td></tr>
+          <tr><td><code>createRoot()</code></td><td>Creates the React root.</td></tr>
+          <tr><td><code>document.getElementById('root')</code></td><td>Finds the HTML element where React will display the application.</td></tr>
+          <tr><td><code>&lt;App /&gt;</code></td><td>Renders the main component.</td></tr>
+        </tbody>
+      </table>
+      <div class="subhead reveal">Important modern concept: StrictMode</div>
+      <div class="callout amber reveal">In development, StrictMode may cause certain component logic and Effects to execute more than once to help identify unsafe patterns.</div>
+      <div class="callout coral reveal" style="margin-top:7px">This is <strong>not</strong> the same as saying the production application will perform every operation twice.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">22 / 35</span></div>
+  </div>
+</section>
+
+<!-- 23 JS EXPRESSIONS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Dynamic UI</span><h2>9. Embedding JavaScript expressions in JSX</h2><p class="subtitle">Different customers, different names and balances.</p></div>
+        <span class="num">09 · EXPRESSIONS</span>
+      </div>
+      <div class="code-wrap reveal">
+        <div class="code-head"><span>App.jsx</span></div>
+<pre>function App() {
+
+  const customerName = "Rahul";
+  const balance = 50000;
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+
+      &lt;h2&gt;Welcome, {customerName}&lt;/h2&gt;
+
+      &lt;p&gt;Available Balance: ₹{balance}&lt;/p&gt;
+
+      &lt;p&gt;
+        Annual Balance: ₹{balance * 12}
+      &lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</pre>
+      </div>
+      <div class="callout teal reveal" style="margin-top:9px">React evaluates the expressions inside <code>{}</code> and displays their results. For example <code>&lt;p&gt;Balance: ₹{50000}&lt;/p&gt;</code> displays <strong>Balance: ₹50000</strong>.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">23 / 35</span></div>
+  </div>
+</section>
+
+<!-- 24 CONDITIONAL RENDERING -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Everyday skill</span><h2>Modern example: Conditional rendering</h2><p class="subtitle">Show different UI depending on the balance.</p></div>
+        <span class="num">09 · CONDITIONS</span>
+      </div>
+      <div class="tap-card reveal">Suppose a customer has an account balance. If the balance is greater than zero, display <strong>“Active Account”</strong>. Otherwise, display <strong>“No Balance”</strong>.</div>
+      <div class="code-wrap reveal">
+        <div class="code-head"><span>App.jsx</span></div>
+<pre>function App() {
+
+  const balance = 50000;
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+
+      {balance &gt; 0 ? (
+        &lt;p&gt;Active Account&lt;/p&gt;
+      ) : (
+        &lt;p&gt;No Balance&lt;/p&gt;
+      )}
+
+    &lt;/div&gt;
+  );
+}
+
+export default App;</pre>
+      </div>
+      <div class="callout amber reveal" style="margin-top:9px">New topic worth adding to the syllabus: <strong>conditional rendering and list rendering are essential everyday React skills.</strong></div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">24 / 35</span></div>
+  </div>
+</section>
+
+<!-- 25 LIST RENDERING -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Lists</span><h2>Modern list rendering</h2><p class="subtitle">Turn an array of transactions into UI elements.</p></div>
+        <span class="num">09 · LISTS</span>
+      </div>
+      <div class="code-wrap reveal">
+        <div class="code-head"><span>App.jsx</span></div>
+<pre>function App() {
+
+  const transactions = [
+    { id: 1, name: "Shopping", amount: 2000 },
+    { id: 2, name: "Electricity Bill", amount: 1500 },
+    { id: 3, name: "Salary Credit", amount: 40000 }
+  ];
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank Transactions&lt;/h1&gt;
+
+      {transactions.map((transaction) =&gt; (
+        &lt;p key={transaction.id}&gt;
+          {transaction.name} - ₹{transaction.amount}
+        &lt;/p&gt;
+      ))}
+
+    &lt;/div&gt;
+  );
+}
+
+export default App;</pre>
+      </div>
+      <ul class="bullets reveal" style="margin-top:9px">
+        <li><code>map()</code> loops through the transactions.</li>
+        <li>Each transaction produces one UI element.</li>
+        <li><code>key</code> helps React identify items between renders.</li>
+      </ul>
+      <div class="callout coral reveal" style="margin-top:7px">Use <strong>stable, unique IDs</strong> as keys. Avoid array indexes when the list can change order or items can be inserted or deleted.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">25 / 35</span></div>
+  </div>
+</section>
+
+<!-- 26 FUNCTION AND CLASS COMPONENTS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Component styles</span><h2>10. Function and Class Components</h2><p class="subtitle">Teach both, but build with the modern standard.</p></div>
+        <span class="num">10 · COMPONENTS</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">A. Function components — modern standard</div>
+          <div class="tap-card">A function component is a JavaScript function that returns JSX.</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>AccountBalance.jsx</span></div>
+<pre>function AccountBalance() {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Account Balance&lt;/h2&gt;
+      &lt;h3&gt;₹50,000&lt;/h3&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default AccountBalance;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">B. Class components — legacy approach</div>
+          <div class="tap-card">Class components were widely used in older React applications.</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>AccountBalance.jsx</span></div>
+<pre>import { Component } from 'react';
+
+class AccountBalance extends Component {
+  render() {
+    return (
+      &lt;div&gt;
+        &lt;h2&gt;Account Balance&lt;/h2&gt;
+        &lt;h3&gt;₹50,000&lt;/h3&gt;
+      &lt;/div&gt;
+    );
+  }
+}
+
+export default AccountBalance;</pre>
+          </div>
+        </div>
+      </div>
+      <table class="tbl reveal" style="margin-top:10px">
+        <thead><tr><th>Function components</th><th>Class components</th></tr></thead>
+        <tbody>
+          <tr><td>Modern recommended approach</td><td>Legacy approach</td></tr>
+          <tr><td>JavaScript functions</td><td>JavaScript classes</td></tr>
+          <tr><td>Use Hooks</td><td>Use lifecycle methods and class state</td></tr>
+          <tr><td>Less code</td><td>More boilerplate</td></tr>
+          <tr><td>Easier to compose and reuse logic</td><td>Existing applications may still use them</td></tr>
+        </tbody>
+      </table>
+      <div class="callout teal reveal" style="margin-top:8px">Trainer recommendation: explain both so students can recognize old projects, but teach practical development using function components. Class components are <strong>still supported</strong> — they are not removed.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">26 / 35</span></div>
+  </div>
+</section>
+
+<!-- 27 PROPS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Data flow</span><h2>11. Props — read-only data from parent to child</h2><p class="subtitle">Same display format, different customer information.</p></div>
+        <span class="num">11 · PROPS</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">Customer.jsx — destructuring props</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>components/Customer.jsx</span></div>
+<pre>function Customer({ name, accountNumber, balance }) {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Customer: {name}&lt;/h2&gt;
+      &lt;p&gt;Account Number: {accountNumber}&lt;/p&gt;
+      &lt;p&gt;Balance: ₹{balance}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Customer;</pre>
+          </div>
+          <div class="callout" style="margin-top:8px">Older approach: <code>function Customer(props) { ... }</code> — still valid. Destructuring simply makes the code cleaner.</div>
+        </div>
+        <div>
+          <div class="subhead">App.jsx — passing different data</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>App.jsx</span></div>
+<pre>import Customer from './components/Customer';
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+
+      &lt;Customer
+        name="Rahul"
+        accountNumber="101"
+        balance={50000}
+      /&gt;
+
+      &lt;Customer
+        name="Priya"
+        accountNumber="102"
+        balance={75000}
+      /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</pre>
+          </div>
+        </div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:9px">Props are <strong>read-only</strong> information passed from a parent component to a child component — one-way data flow.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">27 / 35</span></div>
+  </div>
+</section>
+
+<!-- 28 PROPTYPES AND TYPESCRIPT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Type safety</span><h2>PropTypes and TypeScript</h2><p class="subtitle">Two different ways to describe expected prop data.</p></div>
+        <span class="num">11 · TYPES</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">B. PropTypes — runtime type checking</div>
+          <div class="tap-card">PropTypes is an additional package. It is <strong>not built into modern React</strong>.</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>Terminal</span></div>
+<pre>npm install prop-types</pre>
+          </div>
+          <div class="code-wrap" style="margin-top:7px">
+            <div class="code-head"><span>Customer.jsx</span></div>
+<pre>import PropTypes from 'prop-types';
+
+function Customer({ name, balance }) {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;{name}&lt;/h2&gt;
+      &lt;p&gt;Balance: ₹{balance}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+Customer.propTypes = {
+  name: PropTypes.string.isRequired,
+  balance: PropTypes.number.isRequired
+};
+
+export default Customer;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">C. TypeScript — modern industry alternative</div>
+          <div class="tap-card">For larger applications, TypeScript defines prop types at development and compilation time.</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>Customer.tsx</span></div>
+<pre>type CustomerProps = {
+  name: string;
+  accountNumber: string;
+  balance: number;
+};
+
+function Customer({
+  name,
+  accountNumber,
+  balance
+}: CustomerProps) {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;{name}&lt;/h2&gt;
+      &lt;p&gt;Account: {accountNumber}&lt;/p&gt;
+      &lt;p&gt;Balance: ₹{balance}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Customer;</pre>
+          </div>
+        </div>
+      </div>
+      <table class="tbl reveal" style="margin-top:9px">
+        <thead><tr><th>PropTypes</th><th>TypeScript</th></tr></thead>
+        <tbody>
+          <tr><td>Runtime development warnings</td><td>Static type checking</td></tr>
+          <tr><td>Installed as a package</td><td>TypeScript language / compiler</td></tr>
+          <tr><td>Checks props at runtime in development</td><td>Detects many type mistakes before runtime</td></tr>
+          <tr><td>Optional</td><td>Recommended for many larger applications</td></tr>
+        </tbody>
+      </table>
+      <div class="callout amber reveal" style="margin-top:7px">For this beginner course: teach JavaScript props first, introduce PropTypes briefly, then TypeScript as the next level.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">28 / 35</span></div>
+  </div>
+</section>
+
+<!-- 29 COMPOSITION -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Composition</span><h2>12. Component composition — build the dashboard</h2><p class="subtitle">Combining smaller components to build larger user interfaces.</p></div>
+        <span class="num">12 · COMPOSITION</span>
+      </div>
+      <div class="grid g2 reveal">
+        <div>
+          <div class="subhead">Step 1 · Header.jsx</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>components/Header.jsx</span></div>
+<pre>function Header() {
+  return &lt;h1&gt;ABC Bank&lt;/h1&gt;;
+}
+
+export default Header;</pre>
+          </div>
+          <div class="subhead">Step 2 · AccountBalance.jsx</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>components/AccountBalance.jsx</span></div>
+<pre>function AccountBalance({ balance }) {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Available Balance&lt;/h2&gt;
+      &lt;h3&gt;₹{balance}&lt;/h3&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default AccountBalance;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">Step 3 · Transactions.jsx</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>components/Transactions.jsx</span></div>
+<pre>function Transactions({ transactions }) {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Recent Transactions&lt;/h2&gt;
+
+      {transactions.map((t) =&gt; (
+        &lt;p key={t.id}&gt;
+          {t.name} - ₹{t.amount}
+        &lt;/p&gt;
+      ))}
+
+    &lt;/div&gt;
+  );
+}
+
+export default Transactions;</pre>
+          </div>
+          <div class="subhead">Step 4 · App.jsx</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>App.jsx</span></div>
+<pre>import Header from './components/Header';
+import AccountBalance from './components/AccountBalance';
+import Transactions from './components/Transactions';
+
+function App() {
+  const transactions = [
+    { id: 1, name: 'Shopping', amount: 2000 },
+    { id: 2, name: 'Electricity Bill', amount: 1500 },
+    { id: 3, name: 'Salary Credit', amount: 40000 }
+  ];
+
+  return (
+    &lt;div&gt;
+      &lt;Header /&gt;
+      &lt;AccountBalance balance={50000} /&gt;
+      &lt;Transactions transactions={transactions} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">29 / 35</span></div>
+  </div>
+</section>
+
+<!-- 30 CHILDREN PROPS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Flexible reuse</span><h2>What is happening? + children props</h2><p class="subtitle">A fundamental React principle with a modern composition pattern.</p></div>
+        <span class="num">12 · CHILDREN</span>
+      </div>
+      <ul class="bullets reveal">
+        <li><code>App</code> is the parent component; Header, AccountBalance and Transactions are children.</li>
+        <li>Props transfer data to the child components.</li>
+        <li>The entire dashboard is created by combining smaller components.</li>
+      </ul>
+      <div class="subhead reveal">An additional modern composition concept: children props</div>
+      <div class="two-col reveal">
+        <div>
+          <div class="code-wrap">
+            <div class="code-head"><span>Card.jsx</span></div>
+<pre>function Card({ children }) {
+  return (
+    &lt;div className="card"&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}
+
+export default Card;</pre>
+          </div>
+          <div class="subhead">Use it</div>
+          <div class="code-wrap">
+            <div class="code-head"><span>App.jsx</span></div>
+<pre>&lt;Card&gt;
+  &lt;h2&gt;Account Balance&lt;/h2&gt;
+  &lt;p&gt;₹50,000&lt;/p&gt;
+&lt;/Card&gt;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="tap-card">This makes components flexible and reusable.</div>
+          <div class="callout teal" style="margin-top:8px"><strong>Bank analogy:</strong> a bank has a standard display counter. Different departments can place their own information inside that same counter structure.</div>
+          <div class="callout amber" style="margin-top:8px">Component composition remains a fundamental React principle — from the first screen to the largest banking dashboard.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">30 / 35</span></div>
+  </div>
+</section>
+
+<!-- 31 QUIZ DIVIDER -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">?</span>
+      <div class="kicker">Knowledge check</div>
+      <h2>Quiz: Introduction to React</h2>
+      <p class="subtitle">Nine quick questions across three slides. Pick an answer to see feedback instantly; your score appears in the navigation bar.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">31 / 35</span></div>
+  </div>
+</section>
+
+<!-- 32 QUIZ 1 -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Questions 1–3</span><h2>Quiz · React fundamentals</h2><p class="subtitle">Click one option per question. Correct answers and explanations appear immediately.</p></div>
+        <span class="num">QUIZ · 1/3</span>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">1</span>What is React?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">An open-source JavaScript library for building user interfaces</div>
+          <div class="opt">A programming language created by Facebook</div>
+          <div class="opt">A database for storing banking transactions</div>
+          <div class="opt">A web server that hosts applications</div>
+        </div>
+        <div class="expl">Correct. React is an open-source JavaScript library for building user interfaces, originally developed at Facebook.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">2</span>Which starter does the React team recommend for a new application?</div>
+        <div class="opts">
+          <div class="opt">Create React App</div>
+          <div class="opt" data-correct="true">A framework or a build tool such as Vite</div>
+          <div class="opt">Writing HTML files with no build tool</div>
+          <div class="opt">jQuery templates</div>
+        </div>
+        <div class="expl">Correct. Create React App was deprecated for new applications on 14 February 2025; Vite, Parcel, Rsbuild or a framework is recommended.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">3</span>Which function creates the React root in a Vite app?</div>
+        <div class="opts">
+          <div class="opt">ReactDOM.render()</div>
+          <div class="opt">mountReact()</div>
+          <div class="opt" data-correct="true">createRoot()</div>
+          <div class="opt">useState()</div>
+        </div>
+        <div class="expl">Correct. createRoot() from react-dom/client creates the root, and .render() mounts &lt;App /&gt; into it.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">32 / 35</span></div>
+  </div>
+</section>
+
+<!-- 33 QUIZ 2 -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Questions 4–6</span><h2>Quiz · Components and concepts</h2><p class="subtitle">Think about how React describes and updates the UI.</p></div>
+        <span class="num">QUIZ · 2/3</span>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">4</span>Which component style is the modern recommended approach?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">Function components using Hooks</div>
+          <div class="opt">Class components only</div>
+          <div class="opt">jQuery plugins</div>
+          <div class="opt">Plain HTML strings inside state</div>
+        </div>
+        <div class="expl">Correct. Function components with Hooks are the modern standard; class components are legacy but still supported.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">5</span>What is the Virtual DOM?</div>
+        <div class="opts">
+          <div class="opt">A copy of the application database</div>
+          <div class="opt" data-correct="true">React's in-memory representation used in its UI update process</div>
+          <div class="opt">A browser cache for images</div>
+          <div class="opt">A server-side rendering engine</div>
+        </div>
+        <div class="expl">Correct. React calculates the necessary UI changes and commits updates to the DOM; it does not simply rebuild the entire HTML page.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">6</span>In which direction do props normally flow?</div>
+        <div class="opts">
+          <div class="opt">From child to parent only</div>
+          <div class="opt">Between siblings directly</div>
+          <div class="opt" data-correct="true">From parent components to child components</div>
+          <div class="opt">In both directions automatically</div>
+        </div>
+        <div class="expl">Correct. One-way data flow: data typically flows from parent to child through props.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">33 / 35</span></div>
+  </div>
+</section>
+
+<!-- 34 QUIZ 3 -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Questions 7–9</span><h2>Quiz · Lists, state and newer APIs</h2><p class="subtitle">Final three questions — then see your result on the last slide.</p></div>
+        <span class="num">QUIZ · 3/3</span>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">7</span>Why does a list rendered with map() need a key?</div>
+        <div class="opts">
+          <div class="opt">To style each item automatically</div>
+          <div class="opt">To sort the array alphabetically</div>
+          <div class="opt" data-correct="true">To help React identify items between renders</div>
+          <div class="opt">To store component state in the browser</div>
+        </div>
+        <div class="expl">Correct. Use stable, unique IDs as keys; avoid array indexes when the list can change order or items can be inserted or deleted.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">8</span>Which Hook manages local component state?</div>
+        <div class="opts">
+          <div class="opt">useEffect</div>
+          <div class="opt" data-correct="true">useState</div>
+          <div class="opt">useContext</div>
+          <div class="opt">useMemo</div>
+        </div>
+        <div class="expl">Correct. Hooks such as useState and useEffect let function components use React features.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">9</span>What does Activity in React 19.2 help with?</div>
+        <div class="opts">
+          <div class="opt">Sending form submissions to a server</div>
+          <div class="opt">Profiling performance in production</div>
+          <div class="opt" data-correct="true">Hiding and restoring UI sections while preserving their state</div>
+          <div class="opt">Replacing React Router completely</div>
+        </div>
+        <div class="expl">Correct. Activity manages UI sections that can be hidden and restored while preserving their state.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">34 / 35</span></div>
+  </div>
+</section>
+
+<!-- 35 SUMMARY -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Wrap up</span><h2>Key takeaways</h2><p class="subtitle">What to remember — and what to learn next.</p></div>
+        <span class="num">END · SUMMARY</span>
+      </div>
+      <div class="grid g2 reveal">
+        <div class="card"><div class="ico">01</div><h3>Start with the fundamentals</h3><p>Components, JSX, props, state and Hooks first. New React features can come later.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Build with modern tools</h3><p>Node.js LTS, npm, Vite and function components; add TypeScript as the next level.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>Describe, don't micromanage</h3><p>Declarative UI, one-way data flow and React calculating the necessary DOM updates.</p></div>
+        <div class="card"><div class="ico" style="background:var(--coral-l);color:var(--coral)">04</div><h3>Compose real applications</h3><p>Combine small components into dashboards, lists and forms — like ABC Bank.</p></div>
+      </div>
+      <div class="callout teal reveal" style="margin-top:12px"><strong>Quiz result:</strong> <span id="finalScore">Answer the quiz slides to see your score.</span></div>
+      <div class="callout amber reveal" style="margin-top:7px">Use the <span class="kbd" style="color:var(--ink)">←</span> <span class="kbd" style="color:var(--ink)">→</span> arrow keys to navigate, and the ↺ button in the dock to reset the quiz.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> INTRODUCTION TO REACT · BASIC CONCEPTS</span><span class="page-num">35 / 35</span></div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+
+<!-- NAVIGATION DOCK -->
+<div class="dock">
+  <button class="nav-btn" id="prev" title="Previous (←)">←</button>
+  <div class="dots" id="dots"></div>
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  <span class="dock-count" id="count">01 / 35</span>
+  <span class="quiz-score" id="quizScore">Quiz 0 / 9</span>
+  <button class="reset-btn" id="resetQuiz" title="Reset quiz answers">↺</button>
+  <button class="nav-btn" id="next" title="Next (→)">→</button>
+  <span class="hint-key"><span class="kbd">←</span> <span class="kbd">→</span> navigate</span>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const countEl = document.getElementById('count');
+  const fill = document.getElementById('progress');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const dotsWrap = document.getElementById('dots');
+
+  slides.forEach((_, k) => {
+    const b = document.createElement('button');
+    b.className = 'dot-btn';
+    b.title = 'Slide ' + (k + 1);
+    b.addEventListener('click', () => go(k));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dots.forEach((d, k) => d.classList.toggle('active', k === i));
+    countEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    fill.style.width = ((i + 1) / slides.length * 100) + '%';
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    const inner = slides[i].querySelector('.sheet-inner');
+    if (inner) inner.scrollTop = 0;
+    updateFinalScore();
+  }
+
+  prev.addEventListener('click', () => go(i - 1));
+  next.addEventListener('click', () => go(i + 1));
+
+  document.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(slides.length - 1); }
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', () => go(parseInt(el.dataset.goto, 10) - 1));
+  });
+
+  document.querySelectorAll('.illus').forEach(img => {
+    img.addEventListener('click', () => window.open(img.src, '_blank'));
+  });
+
+  window.copyCode = function (btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    if (!pre) return;
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const old = btn.textContent; btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }).catch(() => { btn.textContent = 'Select text'; });
+  };
+
+  // Tabs
+  document.querySelectorAll('.tabset').forEach(set => {
+    const tabs = Array.from(set.querySelectorAll('.tabbar button'));
+    const panels = Array.from(set.querySelectorAll('.tabpanel'));
+    const activate = tab => {
+      tabs.forEach(t => {
+        const on = t === tab;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach(p => p.classList.toggle('active', p.dataset.panel === tab.dataset.tab));
+    };
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', e => { e.stopPropagation(); activate(tab); });
+      tab.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); activate(tab); }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault(); e.stopPropagation();
+          const nx = tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+          nx.focus(); activate(nx);
+        }
+      });
+    });
+    if (tabs.length) activate(tabs[0]);
+  });
+
+  // Tap cards: click to highlight
+  document.querySelectorAll('.tap-card').forEach(card => {
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-pressed', 'false');
+    const toggle = e => {
+      if (e && e.target && e.target.closest('button, pre, .copy-btn')) return;
+      if (e) e.stopPropagation();
+      const on = card.classList.toggle('selected');
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    card.addEventListener('click', toggle);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(e); }
+    });
+  });
+
+  // Bullets: click to mark as done
+  document.querySelectorAll('.bullets li').forEach(li => {
+    li.tabIndex = 0;
+    li.setAttribute('role', 'checkbox');
+    li.setAttribute('aria-checked', 'false');
+    const toggle = () => {
+      const on = li.classList.toggle('done');
+      li.setAttribute('aria-checked', on ? 'true' : 'false');
+    };
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    });
+  });
+
+  // Quiz
+  const questions = Array.from(document.querySelectorAll('.quiz-q'));
+  const scoreEl = document.getElementById('quizScore');
+  const finalEl = document.getElementById('finalScore');
+  let score = 0;
+
+  function updateScore() {
+    scoreEl.textContent = 'Quiz ' + score + ' / ' + questions.length;
+  }
+  function updateFinalScore() {
+    if (!finalEl) return;
+    const answered = questions.filter(q => q.dataset.answered === '1').length;
+    if (!answered) { finalEl.textContent = 'Answer the quiz slides to see your score.'; return; }
+    finalEl.textContent = score + ' correct out of ' + answered + ' answered' +
+      (answered === questions.length ? ' · ' + (score === questions.length ? 'Excellent work!' : score >= 6 ? 'Good job!' : 'Review the slides and try again.') : ' (quiz not finished yet)');
+  }
+
+  questions.forEach(q => {
+    const opts = Array.from(q.querySelectorAll('.opt'));
+    opts.forEach(opt => {
+      opt.tabIndex = 0;
+      opt.setAttribute('role', 'button');
+      const answer = () => {
+        if (q.dataset.answered === '1') return;
+        q.dataset.answered = '1';
+        const isCorrect = opt.dataset.correct === 'true';
+        if (isCorrect) score += 1;
+        opts.forEach(o => {
+          o.classList.add('locked');
+          if (o.dataset.correct === 'true') o.classList.add('correct');
+          else if (o === opt) o.classList.add('wrong');
+          o.setAttribute('aria-disabled', 'true');
+        });
+        const expl = q.querySelector('.expl');
+        if (expl) expl.classList.add('show');
+        updateScore();
+        updateFinalScore();
+      };
+      opt.addEventListener('click', answer);
+      opt.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); answer(); }
+      });
+    });
+  });
+
+  document.getElementById('resetQuiz').addEventListener('click', () => {
+    score = 0;
+    questions.forEach(q => {
+      delete q.dataset.answered;
+      const expl = q.querySelector('.expl');
+      if (expl) expl.classList.remove('show');
+      q.querySelectorAll('.opt').forEach(o => {
+        o.classList.remove('correct', 'wrong', 'locked');
+        o.setAttribute('aria-disabled', 'false');
+      });
+    });
+    updateScore();
+    updateFinalScore();
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>

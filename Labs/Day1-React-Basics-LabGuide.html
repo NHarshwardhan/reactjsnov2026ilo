@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 1 - Introduction to React and Basic Concepts | Lab Guide</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1f2937;
+      --muted: #5f6b7a;
+      --border: #e5e9f2;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #e8f1ff;
+      --accent: #0f766e;
+      --accent-soft: #e6fffb;
+      --warn: #b45309;
+      --warn-soft: #fff7ed;
+      --success: #166534;
+      --success-soft: #ecfdf3;
+      --code-bg: #0f172a;
+      --code-text: #e5eefb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --sidebar-width: 320px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--primary); }
+    code, pre, .mono {
+      font-family: Consolas, "SFMono-Regular", Monaco, "Courier New", monospace;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0f172a 0%, #16233d 100%);
+      color: #e5eefb;
+      padding: 28px 20px;
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .brand {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .brand .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .brand h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 8px;
+      color: #fff;
+    }
+    .brand p {
+      margin: 0;
+      color: #bfd0e6;
+      font-size: 0.94rem;
+    }
+    .progress-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+      color: #dbeafe;
+    }
+    .progress-bar {
+      height: 10px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      transition: width 0.25s ease;
+    }
+    .progress-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #b8c9de;
+    }
+    .nav-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #93a9c4;
+      font-weight: 700;
+      margin: 0 0 10px;
+      padding: 0 10px;
+    }
+    .nav-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    .nav-link {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #dbe7f5;
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(96, 165, 250, 0.16);
+      color: #fff;
+    }
+    .nav-badge {
+      flex: 0 0 auto;
+      min-width: 44px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #93c5fd;
+      padding-top: 1px;
+    }
+    .main {
+      padding: 32px;
+      max-width: 100%;
+    }
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #ecfeff 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(37,99,235,0.12), transparent 70%);
+      pointer-events: none;
+    }
+    .hero .day {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .hero h2 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: #0f172a;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 900px;
+      color: #475569;
+      font-size: 1.02rem;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .meta-item {
+      background: rgba(255,255,255,0.8);
+      border: 1px solid #dbe7f5;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .meta-item .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .meta-item .value {
+      font-weight: 650;
+      color: #0f172a;
+      font-size: 0.95rem;
+    }
+    .content {
+      display: grid;
+      gap: 24px;
+    }
+    .lab-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      scroll-margin-top: 24px;
+    }
+    .lab-header {
+      padding: 28px 30px 22px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #fff, #fbfdff);
+    }
+    .lab-top {
+      display: flex;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .lab-tag {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .lab-header h3 {
+      margin: 0;
+      font-size: 1.7rem;
+      line-height: 1.25;
+      color: #0f172a;
+    }
+    .lab-header p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 900px;
+    }
+    .complete-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .complete-toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .lab-body {
+      padding: 28px 30px 32px;
+      display: grid;
+      gap: 22px;
+    }
+    .step, .callout, .table-wrap, .code-block {
+      border-radius: 14px;
+    }
+    .step {
+      padding: 22px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .step h4 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step h4 .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+    .step p, .step li, .callout p, .callout li { color: #374151; }
+    .step ul, .step ol, .callout ul, .callout ol { margin: 10px 0 0 22px; padding: 0; }
+    .step li + li, .callout li + li { margin-top: 6px; }
+    .code-block {
+      margin: 14px 0;
+      border: 1px solid #1e293b;
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      color: #cbd5e1;
+      font-size: 0.8rem;
+    }
+    .code-lang { font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #93c5fd; }
+    .copy-btn {
+      appearance: none;
+      border: 1px solid rgba(148,163,184,0.35);
+      background: rgba(255,255,255,0.04);
+      color: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.1); }
+    .copy-btn.copied { color: #86efac; border-color: rgba(134,239,172,0.4); }
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    .callout {
+      padding: 18px 20px;
+      border: 1px solid;
+    }
+    .callout h5 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout.expected {
+      background: var(--accent-soft);
+      border-color: #99f6e4;
+    }
+    .callout.expected h5 { color: #0f766e; }
+    .callout.observe {
+      background: var(--warn-soft);
+      border-color: #fed7aa;
+    }
+    .callout.observe h5 { color: #9a3412; }
+    .callout.outcome {
+      background: var(--success-soft);
+      border-color: #bbf7d0;
+    }
+    .callout.outcome h5 { color: #166534; }
+    .callout.note {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .callout.note h5 { color: #1d4ed8; }
+    .callout p { margin: 0; }
+    .callout p + p, .callout p + ul, .callout ul + p { margin-top: 8px; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8fafc;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+    tr:last-child td { border-bottom: none; }
+    .inline-code {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 0.15em 0.4em;
+      border-radius: 5px;
+      font-size: 0.92em;
+      white-space: nowrap;
+    }
+    .checklist {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .check-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+    }
+    .check-item input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex: 0 0 auto;
+    }
+    .footer {
+      margin-top: 28px;
+      padding: 20px 8px 0;
+      color: #64748b;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .menu-btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mobile-title { font-weight: 650; font-size: 0.95rem; }
+    @media (max-width: 1100px) {
+      .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 920px) {
+      .app { grid-template-columns: 1fr; }
+      .mobile-bar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: 0; top: 56px; bottom: 0;
+        width: min(340px, calc(100vw - 24px));
+        height: auto;
+        z-index: 40;
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+        box-shadow: 20px 0 40px rgba(0,0,0,0.25);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { padding: 20px; }
+      .hero, .lab-header, .lab-body { padding-left: 20px; padding-right: 20px; }
+    }
+    @media (max-width: 640px) {
+      .meta-grid { grid-template-columns: 1fr; }
+      .hero h2 { font-size: 2rem; }
+      .lab-header h3 { font-size: 1.4rem; }
+      .step { padding: 16px; }
+      pre { font-size: 0.84rem; }
+    }
+    @media print {
+      .sidebar, .mobile-bar, .copy-btn, .complete-toggle { display: none !important; }
+      .app { grid-template-columns: 1fr; }
+      .main { padding: 0; }
+      .lab-section, .hero { box-shadow: none; break-inside: avoid; }
+      pre { white-space: pre-wrap; word-break: break-word; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-bar">
+    <div class="mobile-title">Day 1 React Lab Guide</div>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sidebar">Menu</button>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="eyebrow">React Training</div>
+        <h1>Day 1: Introduction to React and Basic Concepts</h1>
+        <p>Interactive lab guide for setting up React and learning core fundamentals.</p>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Overall Progress</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-note" id="progressNote">0 of 8 labs completed</div>
+      </div>
+
+      <div class="nav-title">Labs</div>
+      <ul class="nav-list" id="navList">
+        <li><a class="nav-link" href="#setup"><span class="nav-badge">Setup</span><span>Setting Up a React Application</span></a></li>
+        <li><a class="nav-link" href="#lab6"><span class="nav-badge">Lab 6</span><span>Understanding the React Project Structure</span></a></li>
+        <li><a class="nav-link" href="#lab7"><span class="nav-badge">Lab 7</span><span>Understanding JSX Syntax</span></a></li>
+        <li><a class="nav-link" href="#lab8"><span class="nav-badge">Lab 8</span><span>Rendering Elements in React</span></a></li>
+        <li><a class="nav-link" href="#lab9"><span class="nav-badge">Lab 9</span><span>Embedding JavaScript Expressions in JSX</span></a></li>
+        <li><a class="nav-link" href="#lab10"><span class="nav-badge">Lab 10</span><span>Function and Class Components</span></a></li>
+        <li><a class="nav-link" href="#lab11"><span class="nav-badge">Lab 11</span><span>Understanding Props and PropTypes</span></a></li>
+        <li><a class="nav-link" href="#lab12"><span class="nav-badge">Lab 12</span><span>Component Composition</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <div class="day">Day 1 Lab Guide</div>
+        <h2>Introduction to React and Basic Concepts</h2>
+        <p>Follow this hands-on guide to create a React application, understand the project structure, write JSX, render UI, embed JavaScript expressions, build components, pass props, and compose a complete interface. Each lab includes steps, code, expected output, and outcomes.</p>
+        <div class="meta-grid">
+          <div class="meta-item"><div class="label">Focus</div><div class="value">React Fundamentals</div></div>
+          <div class="meta-item"><div class="label">Tooling</div><div class="value">Vite + React</div></div>
+          <div class="meta-item"><div class="label">Format</div><div class="value">Interactive Lab Guide</div></div>
+          <div class="meta-item"><div class="label">Labs Covered</div><div class="value">Setup + Labs 6-12</div></div>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- SETUP -->
+        <section class="lab-section" id="setup" data-lab="setup">
+          <div class="lab-header">
+            <div class="lab-top">
+              <div>
+                <div class="lab-tag">Setup</div>
+                <h3>Setting Up a React Application</h3>
+                <p>Create and run a React application using modern lightweight tooling, while understanding the legacy Create React App command for syllabus familiarity.</p>
+              </div>
+              <label class="complete-toggle"><input type="checkbox" class="lab-complete" data-lab-id="setup"> Mark lab complete</label>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="step">
+              <h4><span class="step-num">1</span>Understand Create React App</h4>
+              <p>Create React App (CRA) was historically used to create React applications without manually configuring Webpack, Babel, and other development tools.</p>
+              <p>However, Create React App is deprecated for new applications. Modern React documentation recommends using a framework or a build tool such as Vite when starting a new project.</p>
+              <div class="callout note">
+                <h5>Why Vite?</h5>
+                <p>For this practical, we will use Vite because it is the modern lightweight approach. We will also demonstrate the legacy CRA command so students understand the syllabus terminology.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">2</span>Create the React Project Using Vite</h4>
+              <p>Open the terminal inside the <span class="inline-code">react-training</span> directory.</p>
+              <p>Execute:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Terminal</span><button class="copy-btn" data-copy="npm create vite@latest bank-customer-portal -- --template react">Copy</button></div>
+                <pre><code>npm create vite@latest bank-customer-portal -- --template react</code></pre>
+              </div>
+              <p>This command creates a React application named <span class="inline-code">bank-customer-portal</span>.</p>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p>Scaffolding project in bank-customer-portal...</p>
+                <p>Done. Now run:</p>
+                <p><span class="mono">cd bank-customer-portal</span><br><span class="mono">npm install</span><br><span class="mono">npm run dev</span></p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">3</span>Install Project Dependencies</h4>
+              <p>Execute:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Terminal</span><button class="copy-btn" data-copy="cd bank-customer-portal&#10;npm install">Copy</button></div>
+                <pre><code>cd bank-customer-portal
+npm install</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output (Illustrative)</h5>
+                <p>added packages<br>audited packages<br><br>found 0 vulnerabilities</p>
+                <p>The actual package count and audit result may vary.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">4</span>Start the React Development Server</h4>
+              <p>Execute:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Terminal</span><button class="copy-btn" data-copy="npm run dev">Copy</button></div>
+                <pre><code>npm run dev</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p>VITE ready<br><br>Local: http://localhost:5173/</p>
+              </div>
+              <p>Open the displayed URL in your browser.</p>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <ul>
+                  <li>The React application is running.</li>
+                  <li>Vite starts a local development server.</li>
+                  <li>Changes to application files are reflected in the browser through hot module replacement (HMR).</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">5</span>Understand the CRA Alternative</h4>
+              <p>For syllabus familiarity, the historical CRA command was:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Terminal</span><button class="copy-btn" data-copy="npx create-react-app bank-customer-portal">Copy</button></div>
+                <pre><code>npx create-react-app bank-customer-portal</code></pre>
+              </div>
+              <p>Then:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Terminal</span><button class="copy-btn" data-copy="cd bank-customer-portal&#10;npm start">Copy</button></div>
+                <pre><code>cd bank-customer-portal
+npm start</code></pre>
+              </div>
+              <p>The default development server generally runs at:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">URL</span><button class="copy-btn" data-copy="http://localhost:3000">Copy</button></div>
+                <pre><code>http://localhost:3000</code></pre>
+              </div>
+              <div class="callout note">
+                <h5>Important</h5>
+                <p>Do not use CRA for a new production training project; use the Vite setup above.</p>
+              </div>
+            </div>
+
+            <div class="callout outcome">
+              <h5>Lab Outcome</h5>
+              <p>Successfully create and run a React application using the current recommended lightweight tooling approach.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAB 6 -->
+        <section class="lab-section" id="lab6" data-lab="lab6">
+          <div class="lab-header">
+            <div class="lab-top">
+              <div>
+                <div class="lab-tag">Lab 6</div>
+                <h3>Understanding the React Project Structure</h3>
+                <p>Explore the files and folders created by Vite and understand how a React application starts and renders.</p>
+              </div>
+              <label class="complete-toggle"><input type="checkbox" class="lab-complete" data-lab-id="lab6"> Mark lab complete</label>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="step">
+              <h4><span class="step-num">1</span>Open the Project</h4>
+              <p>Open the <span class="inline-code">bank-customer-portal</span> folder in VS Code.</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Terminal</span><button class="copy-btn" data-copy="code .">Copy</button></div>
+                <pre><code>code .</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">2</span>Explore the Folder Structure</h4>
+              <p>After creating the application using Vite, students will see a structure similar to:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Project Structure</span><button class="copy-btn" data-copy="bank-customer-portal/\n│\n├── node_modules/\n│\n├── public/\n│\n├── src/\n│   ├── assets/\n│   ├── App.jsx\n│   ├── App.css\n│   ├── index.css\n│   └── main.jsx\n│\n├── index.html\n├── package.json\n├── package-lock.json\n└── vite.config.js">Copy</button></div>
+                <pre><code>bank-customer-portal/
+│
+├── node_modules/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">3</span>Understand Important Files</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>File / Folder</th><th>Purpose</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="inline-code">node_modules</span></td><td>Installed project dependencies</td></tr>
+                    <tr><td><span class="inline-code">public</span></td><td>Static files served directly</td></tr>
+                    <tr><td><span class="inline-code">src</span></td><td>Main application source code</td></tr>
+                    <tr><td><span class="inline-code">assets</span></td><td>Images and other imported assets</td></tr>
+                    <tr><td><span class="inline-code">App.jsx</span></td><td>Main application component</td></tr>
+                    <tr><td><span class="inline-code">App.css</span></td><td>Styling for the application component</td></tr>
+                    <tr><td><span class="inline-code">index.css</span></td><td>Global styles</td></tr>
+                    <tr><td><span class="inline-code">main.jsx</span></td><td>Entry point of the React application</td></tr>
+                    <tr><td><span class="inline-code">index.html</span></td><td>HTML page containing the root element</td></tr>
+                    <tr><td><span class="inline-code">package.json</span></td><td>Project information and dependencies</td></tr>
+                    <tr><td><span class="inline-code">package-lock.json</span></td><td>Records exact dependency versions</td></tr>
+                    <tr><td><span class="inline-code">vite.config.js</span></td><td>Vite configuration</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">4</span>Understand the Entry Point</h4>
+              <p>Open: <span class="inline-code">index.html</span></p>
+              <p>You will find something similar to:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">HTML</span><button class="copy-btn" data-copy='&lt;div id="root"&gt;&lt;/div&gt;'>Copy</button></div>
+                <pre><code>&lt;div id="root"&gt;&lt;/div&gt;</code></pre>
+              </div>
+              <p>This is the HTML element where the React application will be displayed.</p>
+              <p>Now open: <span class="inline-code">src/main.jsx</span></p>
+              <p>You will see code similar to:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import { StrictMode } from 'react';\nimport { createRoot } from 'react-dom/client';\nimport './index.css';\nimport App from './App.jsx';\n\ncreateRoot(document.getElementById('root')).render(\n  &lt;StrictMode&gt;\n    &lt;App /&gt;\n  &lt;/StrictMode&gt;\n);">Copy</button></div>
+                <pre><code>import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.jsx';
+
+createRoot(document.getElementById('root')).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+              </div>
+              <div class="callout note">
+                <h5>Understand the Code</h5>
+                <ol>
+                  <li><span class="inline-code">import</span> brings required modules into the file.</li>
+                  <li><span class="inline-code">createRoot</span> creates a React root for rendering.</li>
+                  <li><span class="inline-code">document.getElementById('root')</span> finds the HTML root element.</li>
+                  <li><span class="inline-code">render()</span> displays the React application.</li>
+                  <li><span class="inline-code">App</span> is the main application component.</li>
+                  <li><span class="inline-code">StrictMode</span> helps identify potential problems during development.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">5</span>Practical Activity</h4>
+              <p>Open <span class="inline-code">src/App.jsx</span>.</p>
+              <p>Replace its contents with:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function App() {\n  return (\n    &lt;div&gt;\n      &lt;h1&gt;Welcome to ABC Bank&lt;/h1&gt;\n      &lt;p&gt;Bank Customer Management Portal&lt;/p&gt;\n    &lt;/div&gt;\n  );\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Welcome to ABC Bank&lt;/h1&gt;
+      &lt;p&gt;Bank Customer Management Portal&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+              </div>
+              <p>Save the file.</p>
+              <div class="callout expected">
+                <h5>Expected Browser Output</h5>
+                <p><strong>Welcome to ABC Bank</strong><br>Bank Customer Management Portal</p>
+              </div>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <ul>
+                  <li><span class="inline-code">App()</span> is a React function component.</li>
+                  <li>JSX defines what appears on the screen.</li>
+                  <li><span class="inline-code">export default App</span> makes the component available to other files.</li>
+                  <li><span class="inline-code">main.jsx</span> imports and renders this component.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="callout outcome">
+              <h5>Lab Outcome</h5>
+              <p>Understand the React project structure and application entry point.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAB 7 -->
+        <section class="lab-section" id="lab7" data-lab="lab7">
+          <div class="lab-header">
+            <div class="lab-top">
+              <div>
+                <div class="lab-tag">Lab 7</div>
+                <h3>Understanding JSX Syntax</h3>
+                <p>Learn how JSX lets you write HTML-like UI code in JavaScript and follow its essential rules.</p>
+              </div>
+              <label class="complete-toggle"><input type="checkbox" class="lab-complete" data-lab-id="lab7"> Mark lab complete</label>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="step">
+              <h4><span class="step-num">1</span>What is JSX?</h4>
+              <p>JSX stands for <strong>JavaScript XML</strong>.</p>
+              <p>It allows developers to write HTML-like syntax inside JavaScript code.</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function App() {\n  return (\n    &lt;div&gt;\n      &lt;h1&gt;ABC Bank&lt;/h1&gt;\n      &lt;p&gt;Welcome to Internet Banking&lt;/p&gt;\n    &lt;/div&gt;\n  );\n}">Copy</button></div>
+                <pre><code>function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+      &lt;p&gt;Welcome to Internet Banking&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+              </div>
+              <div class="callout note">
+                <h5>Why Do We Need JSX?</h5>
+                <p>Without JSX, developers would need to create UI elements using JavaScript functions such as <span class="inline-code">React.createElement()</span>. JSX makes UI code easier to read and maintain.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">2</span>Create a Simple JSX Example</h4>
+              <p>Open <span class="inline-code">src/App.jsx</span>.</p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function App() {\n  return (\n    &lt;div&gt;\n      &lt;h1&gt;Customer Information&lt;/h1&gt;\n      &lt;p&gt;Name: Rahul Sharma&lt;/p&gt;\n      &lt;p&gt;Account Type: Savings&lt;/p&gt;\n      &lt;p&gt;Balance: ₹50,000&lt;/p&gt;\n    &lt;/div&gt;\n  );\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Customer Information&lt;/h1&gt;
+      &lt;p&gt;Name: Rahul Sharma&lt;/p&gt;
+      &lt;p&gt;Account Type: Savings&lt;/p&gt;
+      &lt;p&gt;Balance: ₹50,000&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+              </div>
+              <p>Save the file.</p>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>Customer Information</strong><br>Name: Rahul Sharma<br>Account Type: Savings<br>Balance: ₹50,000</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">3</span>Understand JSX Rules</h4>
+              <p><strong>Rule 1: Return a single parent element</strong></p>
+              <p>Incorrect:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX - Incorrect</span><button class="copy-btn" data-copy="function App() {\n  return (\n    &lt;h1&gt;ABC Bank&lt;/h1&gt;\n    &lt;p&gt;Welcome&lt;/p&gt;\n  );\n}">Copy</button></div>
+                <pre><code>function App() {
+  return (
+    &lt;h1&gt;ABC Bank&lt;/h1&gt;
+    &lt;p&gt;Welcome&lt;/p&gt;
+  );
+}</code></pre>
+              </div>
+              <p>Correct:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX - Correct</span><button class="copy-btn" data-copy="function App() {\n  return (\n    &lt;div&gt;\n      &lt;h1&gt;ABC Bank&lt;/h1&gt;\n      &lt;p&gt;Welcome&lt;/p&gt;\n    &lt;/div&gt;\n  );\n}">Copy</button></div>
+                <pre><code>function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+      &lt;p&gt;Welcome&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+              </div>
+              <p>Alternatively, use a React Fragment:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX - Fragment</span><button class="copy-btn" data-copy="function App() {\n  return (\n    &lt;&gt;\n      &lt;h1&gt;ABC Bank&lt;/h1&gt;\n      &lt;p&gt;Welcome&lt;/p&gt;\n    &lt;/&gt;\n  );\n}">Copy</button></div>
+                <pre><code>function App() {
+  return (
+    &lt;&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+      &lt;p&gt;Welcome&lt;/p&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+              </div>
+
+              <p><strong>Rule 2: Use <span class="inline-code">className</span> instead of <span class="inline-code">class</span></strong></p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="&lt;div className=&quot;customer&quot;&gt;\n  Rahul Sharma\n&lt;/div&gt;">Copy</button></div>
+                <pre><code>&lt;div className="customer"&gt;
+  Rahul Sharma
+&lt;/div&gt;</code></pre>
+              </div>
+
+              <p><strong>Rule 3: Close all HTML elements</strong></p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy='&lt;img src="bank.png" alt="Bank logo" /&gt;'>Copy</button></div>
+                <pre><code>&lt;img src="bank.png" alt="Bank logo" /&gt;</code></pre>
+              </div>
+
+              <p><strong>Rule 4: Use camelCase for most JSX event and property names</strong></p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy='&lt;button onClick={() =&gt; alert("Welcome")}&gt;\n  Login\n&lt;/button&gt;'>Copy</button></div>
+                <pre><code>&lt;button onClick={() =&gt; alert("Welcome")}&gt;
+  Login
+&lt;/button&gt;</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">4</span>Practical Activity</h4>
+              <p>Create a customer information section with:</p>
+              <ul>
+                <li>Customer name.</li>
+                <li>Account number.</li>
+                <li>Account type.</li>
+                <li>Account balance.</li>
+              </ul>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>Customer Information</strong><br><br>Name: Priya Verma<br>Account Number: 1234567890<br>Account Type: Savings<br>Balance: ₹75,000</p>
+              </div>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <p>Students should understand how JSX combines JavaScript and HTML-like syntax.</p>
+              </div>
+            </div>
+
+            <div class="callout outcome">
+              <h5>Lab Outcome</h5>
+              <p>Write valid JSX and understand its fundamental rules.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAB 8 -->
+        <section class="lab-section" id="lab8" data-lab="lab8">
+          <div class="lab-header">
+            <div class="lab-top">
+              <div>
+                <div class="lab-tag">Lab 8</div>
+                <h3>Rendering Elements in React</h3>
+                <p>Understand how React takes components and displays them in the browser through the root element.</p>
+              </div>
+              <label class="complete-toggle"><input type="checkbox" class="lab-complete" data-lab-id="lab8"> Mark lab complete</label>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="step">
+              <h4><span class="step-num">1</span>Understand Rendering</h4>
+              <p>Rendering means displaying React elements and components on the browser screen.</p>
+              <p>In our banking application, we need to display customer information.</p>
+              <p>React uses the <span class="inline-code">createRoot()</span> API from <span class="inline-code">react-dom/client</span> to render the application into the HTML root element.</p>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">2</span>Create a Customer Element</h4>
+              <p>Open <span class="inline-code">src/App.jsx</span>.</p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function App() {\n  const customerName = &quot;Rahul Sharma&quot;;\n\n  return (\n    &lt;div&gt;\n      &lt;h1&gt;ABC Bank&lt;/h1&gt;\n      &lt;h2&gt;Customer Dashboard&lt;/h2&gt;\n      &lt;p&gt;Customer Name: {customerName}&lt;/p&gt;\n    &lt;/div&gt;\n  );\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>function App() {
+  const customerName = "Rahul Sharma";
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+      &lt;h2&gt;Customer Dashboard&lt;/h2&gt;
+      &lt;p&gt;Customer Name: {customerName}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>ABC Bank</strong><br><strong>Customer Dashboard</strong><br><br>Customer Name: Rahul Sharma</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">3</span>Understand How Rendering Works</h4>
+              <p>The flow is:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Flow</span><button class="copy-btn" data-copy="index.html\n    |\n    v\n&lt;div id=&quot;root&quot;&gt;\n    |\n    v\nmain.jsx\n    |\n    v\nApp.jsx\n    |\n    v\nReact renders the UI\n    |\n    v\nBrowser displays the application">Copy</button></div>
+                <pre><code>index.html
+    |
+    v
+&lt;div id="root"&gt;
+    |
+    v
+main.jsx
+    |
+    v
+App.jsx
+    |
+    v
+React renders the UI
+    |
+    v
+Browser displays the application</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">4</span>Practical Activity</h4>
+              <p>Modify the application to display:</p>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>ABC Bank</strong><br><br>Welcome to Customer Dashboard<br><br>Customer Name: Rahul Sharma<br>Account Type: Savings<br>Account Status: Active</p>
+              </div>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <ul>
+                  <li>React renders the <span class="inline-code">App</span> component.</li>
+                  <li>JSX describes the UI.</li>
+                  <li>The browser displays the resulting interface.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="callout outcome">
+              <h5>Lab Outcome</h5>
+              <p>Understand how React renders UI elements in the browser.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAB 9 -->
+        <section class="lab-section" id="lab9" data-lab="lab9">
+          <div class="lab-header">
+            <div class="lab-top">
+              <div>
+                <div class="lab-tag">Lab 9</div>
+                <h3>Embedding JavaScript Expressions in JSX</h3>
+                <p>Use curly braces to display dynamic values, perform calculations, and render conditional content.</p>
+              </div>
+              <label class="complete-toggle"><input type="checkbox" class="lab-complete" data-lab-id="lab9"> Mark lab complete</label>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="step">
+              <h4><span class="step-num">1</span>Understand JavaScript Expressions</h4>
+              <p>One of the most useful features of JSX is that JavaScript expressions can be embedded inside JSX using curly braces <span class="inline-code">{}</span>.</p>
+              <p>Consider a banking application. The customer's name and balance may change. Instead of writing fixed values directly into HTML, we can use JavaScript variables.</p>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">2</span>Display Variables in JSX</h4>
+              <p>Open <span class="inline-code">src/App.jsx</span>.</p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function App() {\n\n  const customerName = &quot;Rahul Sharma&quot;;\n  const accountBalance = 50000;\n  const accountType = &quot;Savings&quot;;\n\n  return (\n    &lt;div&gt;\n      &lt;h1&gt;ABC Bank&lt;/h1&gt;\n\n      &lt;h2&gt;Customer Details&lt;/h2&gt;\n\n      &lt;p&gt;Name: {customerName}&lt;/p&gt;\n\n      &lt;p&gt;Account Type: {accountType}&lt;/p&gt;\n\n      &lt;p&gt;Balance: ₹{accountBalance}&lt;/p&gt;\n\n    &lt;/div&gt;\n  );\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>function App() {
+
+  const customerName = "Rahul Sharma";
+  const accountBalance = 50000;
+  const accountType = "Savings";
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+
+      &lt;h2&gt;Customer Details&lt;/h2&gt;
+
+      &lt;p&gt;Name: {customerName}&lt;/p&gt;
+
+      &lt;p&gt;Account Type: {accountType}&lt;/p&gt;
+
+      &lt;p&gt;Balance: ₹{accountBalance}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>ABC Bank</strong><br><br><strong>Customer Details</strong><br><br>Name: Rahul Sharma<br>Account Type: Savings<br>Balance: ₹50000</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">3</span>Perform Calculations Inside JSX</h4>
+              <p>Suppose the bank offers a bonus of ₹2,000.</p>
+              <p>Modify the code:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function App() {\n\n  const accountBalance = 50000;\n  const bonus = 2000;\n\n  return (\n    &lt;div&gt;\n      &lt;h1&gt;Account Summary&lt;/h1&gt;\n\n      &lt;p&gt;Original Balance: ₹{accountBalance}&lt;/p&gt;\n\n      &lt;p&gt;Bonus: ₹{bonus}&lt;/p&gt;\n\n      &lt;p&gt;Total Balance: ₹{accountBalance + bonus}&lt;/p&gt;\n\n    &lt;/div&gt;\n  );\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>function App() {
+
+  const accountBalance = 50000;
+  const bonus = 2000;
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Account Summary&lt;/h1&gt;
+
+      &lt;p&gt;Original Balance: ₹{accountBalance}&lt;/p&gt;
+
+      &lt;p&gt;Bonus: ₹{bonus}&lt;/p&gt;
+
+      &lt;p&gt;Total Balance: ₹{accountBalance + bonus}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>Account Summary</strong><br><br>Original Balance: ₹50000<br>Bonus: ₹2000<br>Total Balance: ₹52000</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">4</span>Use Conditional Expressions</h4>
+              <p>Suppose the bank gives premium status to customers with a balance of ₹1,00,000 or more.</p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function App() {\n\n  const accountBalance = 150000;\n\n  return (\n    &lt;div&gt;\n      &lt;h1&gt;Customer Account&lt;/h1&gt;\n\n      &lt;p&gt;Balance: ₹{accountBalance}&lt;/p&gt;\n\n      &lt;p&gt;\n        Customer Status:\n        {accountBalance &gt;= 100000 ? &quot; Premium Customer&quot; : &quot; Regular Customer&quot;}\n      &lt;/p&gt;\n\n    &lt;/div&gt;\n  );\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>function App() {
+
+  const accountBalance = 150000;
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Customer Account&lt;/h1&gt;
+
+      &lt;p&gt;Balance: ₹{accountBalance}&lt;/p&gt;
+
+      &lt;p&gt;
+        Customer Status:
+        {accountBalance &gt;= 100000 ? " Premium Customer" : " Regular Customer"}
+      &lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>Customer Account</strong><br><br>Balance: ₹150000<br><br>Customer Status: Premium Customer</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">5</span>Practical Activity</h4>
+              <p>Create a customer account summary using these values:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JavaScript</span><button class="copy-btn" data-copy="const customerName = &quot;Priya Verma&quot;;\nconst balance = 85000;\nconst bonus = 5000;">Copy</button></div>
+                <pre><code>const customerName = "Priya Verma";
+const balance = 85000;
+const bonus = 5000;</code></pre>
+              </div>
+              <p>Display:</p>
+              <ol>
+                <li>Customer name.</li>
+                <li>Original balance.</li>
+                <li>Bonus amount.</li>
+                <li>Final balance.</li>
+                <li>Customer category.</li>
+              </ol>
+              <p>Use the following condition:</p>
+              <ul>
+                <li>Balance of ₹1,00,000 or more: Premium.</li>
+                <li>Otherwise: Regular.</li>
+              </ul>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <ul>
+                  <li>Curly braces allow JavaScript expressions inside JSX.</li>
+                  <li>Calculations can be performed directly inside JSX.</li>
+                  <li>Conditional expressions can determine displayed content.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="callout outcome">
+              <h5>Lab Outcome</h5>
+              <p>Display dynamic data and calculations using JSX expressions.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAB 10 -->
+        <section class="lab-section" id="lab10" data-lab="lab10">
+          <div class="lab-header">
+            <div class="lab-top">
+              <div>
+                <div class="lab-tag">Lab 10</div>
+                <h3>Function and Class Components</h3>
+                <p>Create reusable UI building blocks using function components and understand the class component alternative.</p>
+              </div>
+              <label class="complete-toggle"><input type="checkbox" class="lab-complete" data-lab-id="lab10"> Mark lab complete</label>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="step">
+              <h4><span class="step-num">1</span>Understand Components</h4>
+              <p>A component is an independent, reusable part of a React application.</p>
+              <p>For example, our banking portal can contain separate components for:</p>
+              <ul>
+                <li>Bank header.</li>
+                <li>Customer information.</li>
+                <li>Account balance.</li>
+                <li>Customer status.</li>
+              </ul>
+              <p>React supports function components and class components.</p>
+              <div class="callout note">
+                <h5>Important</h5>
+                <p>Function components are the recommended approach for modern React development. Class components are still supported, but most new development uses function components and Hooks.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">2</span>Create a Function Component</h4>
+              <p>Open <span class="inline-code">src/App.jsx</span>.</p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function Customer() {\n\n  return (\n    &lt;div&gt;\n      &lt;h2&gt;Customer Information&lt;/h2&gt;\n      &lt;p&gt;Name: Rahul Sharma&lt;/p&gt;\n      &lt;p&gt;Account Type: Savings&lt;/p&gt;\n    &lt;/div&gt;\n  );\n\n}\n\nexport default Customer;">Copy</button></div>
+                <pre><code>function Customer() {
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Customer Information&lt;/h2&gt;
+      &lt;p&gt;Name: Rahul Sharma&lt;/p&gt;
+      &lt;p&gt;Account Type: Savings&lt;/p&gt;
+    &lt;/div&gt;
+  );
+
+}
+
+export default Customer;</code></pre>
+              </div>
+              <p>Now open <span class="inline-code">src/main.jsx</span> and import the component:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import { StrictMode } from 'react';\nimport { createRoot } from 'react-dom/client';\nimport Customer from './App.jsx';\n\ncreateRoot(document.getElementById('root')).render(\n  &lt;StrictMode&gt;\n    &lt;Customer /&gt;\n  &lt;/StrictMode&gt;\n);">Copy</button></div>
+                <pre><code>import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import Customer from './App.jsx';
+
+createRoot(document.getElementById('root')).render(
+  &lt;StrictMode&gt;
+    &lt;Customer /&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>Customer Information</strong><br><br>Name: Rahul Sharma<br>Account Type: Savings</p>
+              </div>
+              <div class="callout observe">
+                <h5>What Happened?</h5>
+                <ul>
+                  <li>We created a function called <span class="inline-code">Customer</span>.</li>
+                  <li>The function returns JSX.</li>
+                  <li>We imported the component into <span class="inline-code">main.jsx</span>.</li>
+                  <li>We used <span class="inline-code">&lt;Customer /&gt;</span> to display it.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">3</span>Create Multiple Function Components</h4>
+              <p>Replace <span class="inline-code">src/App.jsx</span> with:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function Header() {\n  return &lt;h1&gt;ABC Bank&lt;/h1&gt;;\n}\n\nfunction Customer() {\n  return (\n    &lt;div&gt;\n      &lt;h2&gt;Customer Information&lt;/h2&gt;\n      &lt;p&gt;Name: Rahul Sharma&lt;/p&gt;\n    &lt;/div&gt;\n  );\n}\n\nfunction AccountBalance() {\n  return (\n    &lt;div&gt;\n      &lt;h2&gt;Account Balance&lt;/h2&gt;\n      &lt;p&gt;₹50,000&lt;/p&gt;\n    &lt;/div&gt;\n  );\n}\n\nfunction App() {\n  return (\n    &lt;div&gt;\n      &lt;Header /&gt;\n      &lt;Customer /&gt;\n      &lt;AccountBalance /&gt;\n    &lt;/div&gt;\n  );\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>function Header() {
+  return &lt;h1&gt;ABC Bank&lt;/h1&gt;;
+}
+
+function Customer() {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Customer Information&lt;/h2&gt;
+      &lt;p&gt;Name: Rahul Sharma&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+function AccountBalance() {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Account Balance&lt;/h2&gt;
+      &lt;p&gt;₹50,000&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;Header /&gt;
+      &lt;Customer /&gt;
+      &lt;AccountBalance /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+              </div>
+              <p>Change <span class="inline-code">main.jsx</span> back to importing <span class="inline-code">App</span>:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import { StrictMode } from 'react';\nimport { createRoot } from 'react-dom/client';\nimport App from './App.jsx';\n\ncreateRoot(document.getElementById('root')).render(\n  &lt;StrictMode&gt;\n    &lt;App /&gt;\n  &lt;/StrictMode&gt;\n);">Copy</button></div>
+                <pre><code>import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App.jsx';
+
+createRoot(document.getElementById('root')).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>ABC Bank</strong><br><br><strong>Customer Information</strong><br>Name: Rahul Sharma<br><br><strong>Account Balance</strong><br>₹50,000</p>
+              </div>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <ul>
+                  <li>Multiple components can exist in one file.</li>
+                  <li>One component can use another component.</li>
+                  <li>Components can be reused throughout the application.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">4</span>Create a Class Component</h4>
+              <p>Now understand the older class-based approach.</p>
+              <p>Create a file: <span class="inline-code">src/CustomerClass.jsx</span></p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import { Component } from 'react';\n\nclass CustomerClass extends Component {\n\n  render() {\n\n    return (\n      &lt;div&gt;\n        &lt;h2&gt;Customer Information&lt;/h2&gt;\n        &lt;p&gt;Name: Rahul Sharma&lt;/p&gt;\n        &lt;p&gt;Account Type: Savings&lt;/p&gt;\n      &lt;/div&gt;\n    );\n\n  }\n\n}\n\nexport default CustomerClass;">Copy</button></div>
+                <pre><code>import { Component } from 'react';
+
+class CustomerClass extends Component {
+
+  render() {
+
+    return (
+      &lt;div&gt;
+        &lt;h2&gt;Customer Information&lt;/h2&gt;
+        &lt;p&gt;Name: Rahul Sharma&lt;/p&gt;
+        &lt;p&gt;Account Type: Savings&lt;/p&gt;
+      &lt;/div&gt;
+    );
+
+  }
+
+}
+
+export default CustomerClass;</code></pre>
+              </div>
+              <p>Import it into <span class="inline-code">App.jsx</span>:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import CustomerClass from './CustomerClass';\n\nfunction App() {\n\n  return (\n    &lt;div&gt;\n      &lt;h1&gt;ABC Bank&lt;/h1&gt;\n      &lt;CustomerClass /&gt;\n    &lt;/div&gt;\n  );\n\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>import CustomerClass from './CustomerClass';
+
+function App() {
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+      &lt;CustomerClass /&gt;
+    &lt;/div&gt;
+  );
+
+}
+
+export default App;</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>ABC Bank</strong><br><br><strong>Customer Information</strong><br>Name: Rahul Sharma<br>Account Type: Savings</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">5</span>Compare Function and Class Components</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Function Component</th><th>Class Component</th></tr></thead>
+                  <tbody>
+                    <tr><td>Created using JavaScript functions</td><td>Created using ES6 classes</td></tr>
+                    <tr><td>Returns JSX</td><td>Uses <span class="inline-code">render()</span></td></tr>
+                    <tr><td>Uses Hooks for React features</td><td>Uses lifecycle methods and class state</td></tr>
+                    <tr><td>Less boilerplate</td><td>More boilerplate</td></tr>
+                    <tr><td>Recommended for new development</td><td>Supported for existing applications</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">6</span>Practical Activity</h4>
+              <p>Create the following components:</p>
+              <ol>
+                <li><span class="inline-code">BankHeader</span></li>
+                <li><span class="inline-code">CustomerProfile</span></li>
+                <li><span class="inline-code">AccountDetails</span></li>
+                <li><span class="inline-code">BankFooter</span></li>
+              </ol>
+              <p>Use function components for the first three and create one class component for the footer.</p>
+              <p>Display all four components inside the main <span class="inline-code">App</span> component.</p>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <p>Students should understand the difference between function and class components and recognize why modern React development primarily uses function components.</p>
+              </div>
+            </div>
+
+            <div class="callout outcome">
+              <h5>Lab Outcome</h5>
+              <p>Create and render both function and class components.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAB 11 -->
+        <section class="lab-section" id="lab11" data-lab="lab11">
+          <div class="lab-header">
+            <div class="lab-top">
+              <div>
+                <div class="lab-tag">Lab 11</div>
+                <h3>Understanding Props and PropTypes</h3>
+                <p>Pass data between components using props and validate property types during development with PropTypes.</p>
+              </div>
+              <label class="complete-toggle"><input type="checkbox" class="lab-complete" data-lab-id="lab11"> Mark lab complete</label>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="step">
+              <h4><span class="step-num">1</span>What are Props?</h4>
+              <p>Props stands for <strong>properties</strong>.</p>
+              <p>Props allow us to pass information from one component to another.</p>
+              <p>Consider a bank with 100 customers. We don't want to create 100 different customer components with different hardcoded names. Instead, we create one reusable <span class="inline-code">Customer</span> component and pass different customer information to it.</p>
+              <div class="callout note">
+                <h5>Banking Analogy</h5>
+                <p>Imagine a bank employee working with multiple customer application forms. The form format remains the same, but customer details change. Similarly, the <span class="inline-code">Customer</span> component remains the same, but the props change.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">2</span>Create a Customer Component</h4>
+              <p>Create: <span class="inline-code">src/components/Customer.jsx</span></p>
+              <p>First create the directory:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Terminal</span><button class="copy-btn" data-copy="mkdir src/components">Copy</button></div>
+                <pre><code>mkdir src/components</code></pre>
+              </div>
+              <p>Now create <span class="inline-code">Customer.jsx</span>:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function Customer(props) {\n\n  return (\n    &lt;div&gt;\n      &lt;h2&gt;Customer Details&lt;/h2&gt;\n\n      &lt;p&gt;Name: {props.name}&lt;/p&gt;\n\n      &lt;p&gt;Account Number: {props.accountNumber}&lt;/p&gt;\n\n      &lt;p&gt;Balance: ₹{props.balance}&lt;/p&gt;\n\n    &lt;/div&gt;\n  );\n\n}\n\nexport default Customer;">Copy</button></div>
+                <pre><code>function Customer(props) {
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Customer Details&lt;/h2&gt;
+
+      &lt;p&gt;Name: {props.name}&lt;/p&gt;
+
+      &lt;p&gt;Account Number: {props.accountNumber}&lt;/p&gt;
+
+      &lt;p&gt;Balance: ₹{props.balance}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+
+}
+
+export default Customer;</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">3</span>Pass Props from the Parent Component</h4>
+              <p>Open <span class="inline-code">src/App.jsx</span>.</p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import Customer from './components/Customer';\n\nfunction App() {\n\n  return (\n    &lt;div&gt;\n\n      &lt;h1&gt;ABC Bank&lt;/h1&gt;\n\n      &lt;Customer\n        name=&quot;Rahul Sharma&quot;\n        accountNumber=&quot;1001&quot;\n        balance={50000}\n      /&gt;\n\n    &lt;/div&gt;\n  );\n\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>import Customer from './components/Customer';
+
+function App() {
+
+  return (
+    &lt;div&gt;
+
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+
+      &lt;Customer
+        name="Rahul Sharma"
+        accountNumber="1001"
+        balance={50000}
+      /&gt;
+
+    &lt;/div&gt;
+  );
+
+}
+
+export default App;</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>ABC Bank</strong><br><br><strong>Customer Details</strong><br><br>Name: Rahul Sharma<br>Account Number: 1001<br>Balance: ₹50000</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">4</span>Understand How Props Work</h4>
+              <p>The data flow is:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Flow</span><button class="copy-btn" data-copy="       Parent Component\n             |\n             |\n       App.jsx\n             |\n       Passes Props\n             |\n             v\n      Customer Component\n             |\n             v\n      Displays Customer Data">Copy</button></div>
+                <pre><code>       Parent Component
+             |
+             |
+       App.jsx
+             |
+       Passes Props
+             |
+             v
+      Customer Component
+             |
+             v
+      Displays Customer Data</code></pre>
+              </div>
+              <p>In this example, we pass three properties: <span class="inline-code">name</span>, <span class="inline-code">accountNumber</span>, and <span class="inline-code">balance</span>. Inside the <span class="inline-code">Customer</span> component, we access them through <span class="inline-code">props.name</span>, <span class="inline-code">props.accountNumber</span>, and <span class="inline-code">props.balance</span>.</p>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">5</span>Use Multiple Customers</h4>
+              <p>Modify <span class="inline-code">App.jsx</span>:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import Customer from './components/Customer';\n\nfunction App() {\n\n  return (\n    &lt;div&gt;\n\n      &lt;h1&gt;ABC Bank Customer List&lt;/h1&gt;\n\n      &lt;Customer\n        name=&quot;Rahul Sharma&quot;\n        accountNumber=&quot;1001&quot;\n        balance={50000}\n      /&gt;\n\n      &lt;Customer\n        name=&quot;Priya Verma&quot;\n        accountNumber=&quot;1002&quot;\n        balance={120000}\n      /&gt;\n\n      &lt;Customer\n        name=&quot;Amit Kumar&quot;\n        accountNumber=&quot;1003&quot;\n        balance={75000}\n      /&gt;\n\n    &lt;/div&gt;\n  );\n\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>import Customer from './components/Customer';
+
+function App() {
+
+  return (
+    &lt;div&gt;
+
+      &lt;h1&gt;ABC Bank Customer List&lt;/h1&gt;
+
+      &lt;Customer
+        name="Rahul Sharma"
+        accountNumber="1001"
+        balance={50000}
+      /&gt;
+
+      &lt;Customer
+        name="Priya Verma"
+        accountNumber="1002"
+        balance={120000}
+      /&gt;
+
+      &lt;Customer
+        name="Amit Kumar"
+        accountNumber="1003"
+        balance={75000}
+      /&gt;
+
+    &lt;/div&gt;
+  );
+
+}
+
+export default App;</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>ABC Bank Customer List</strong><br><br><strong>Customer Details</strong><br>Name: Rahul Sharma<br>Account Number: 1001<br>Balance: ₹50000<br><br><strong>Customer Details</strong><br>Name: Priya Verma<br>Account Number: 1002<br>Balance: ₹120000<br><br><strong>Customer Details</strong><br>Name: Amit Kumar<br>Account Number: 1003<br>Balance: ₹75000</p>
+              </div>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <p>Notice that we created only one <span class="inline-code">Customer</span> component but used it three times with different information. This is the benefit of reusable components.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">6</span>Understand Props Destructuring</h4>
+              <p>Instead of writing <span class="inline-code">props.name</span>, <span class="inline-code">props.balance</span>, etc., we can use destructuring.</p>
+              <p>Update <span class="inline-code">Customer.jsx</span>:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function Customer({ name, accountNumber, balance }) {\n\n  return (\n    &lt;div&gt;\n\n      &lt;h2&gt;Customer Details&lt;/h2&gt;\n\n      &lt;p&gt;Name: {name}&lt;/p&gt;\n\n      &lt;p&gt;Account Number: {accountNumber}&lt;/p&gt;\n\n      &lt;p&gt;Balance: ₹{balance}&lt;/p&gt;\n\n    &lt;/div&gt;\n  );\n\n}\n\nexport default Customer;">Copy</button></div>
+                <pre><code>function Customer({ name, accountNumber, balance }) {
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Customer Details&lt;/h2&gt;
+
+      &lt;p&gt;Name: {name}&lt;/p&gt;
+
+      &lt;p&gt;Account Number: {accountNumber}&lt;/p&gt;
+
+      &lt;p&gt;Balance: ₹{balance}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+
+}
+
+export default Customer;</code></pre>
+              </div>
+              <p>The output remains exactly the same.</p>
+              <div class="callout note">
+                <h5>Trainer Explanation</h5>
+                <p>"We are simply extracting the individual properties from the props object so that the code becomes easier to read."</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">7</span>Understand PropTypes</h4>
+              <p>Props allow us to pass information, but how do we check whether the correct type of information is being passed?</p>
+              <p>For example:</p>
+              <ul>
+                <li>Customer name should be a string.</li>
+                <li>Account number should be a string.</li>
+                <li>Balance should be a number.</li>
+              </ul>
+              <p>This is where PropTypes can help. PropTypes provides runtime development-time warnings when component properties don't match the declared types.</p>
+              <div class="callout note">
+                <h5>Note</h5>
+                <p>PropTypes is an additional package. React no longer ships PropTypes as part of React itself.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">8</span>Install PropTypes</h4>
+              <p>Open the terminal:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Terminal</span><button class="copy-btn" data-copy="npm install prop-types">Copy</button></div>
+                <pre><code>npm install prop-types</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p>added 1 package<br><br>The actual output may differ.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">9</span>Add PropTypes Validation</h4>
+              <p>Open: <span class="inline-code">src/components/Customer.jsx</span></p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import PropTypes from 'prop-types';\n\nfunction Customer({ name, accountNumber, balance }) {\n\n  return (\n    &lt;div&gt;\n\n      &lt;h2&gt;Customer Details&lt;/h2&gt;\n\n      &lt;p&gt;Name: {name}&lt;/p&gt;\n\n      &lt;p&gt;Account Number: {accountNumber}&lt;/p&gt;\n\n      &lt;p&gt;Balance: ₹{balance}&lt;/p&gt;\n\n    &lt;/div&gt;\n  );\n\n}\n\nCustomer.propTypes = {\n\n  name: PropTypes.string.isRequired,\n\n  accountNumber: PropTypes.string.isRequired,\n\n  balance: PropTypes.number.isRequired\n\n};\n\nexport default Customer;">Copy</button></div>
+                <pre><code>import PropTypes from 'prop-types';
+
+function Customer({ name, accountNumber, balance }) {
+
+  return (
+    &lt;div&gt;
+
+      &lt;h2&gt;Customer Details&lt;/h2&gt;
+
+      &lt;p&gt;Name: {name}&lt;/p&gt;
+
+      &lt;p&gt;Account Number: {accountNumber}&lt;/p&gt;
+
+      &lt;p&gt;Balance: ₹{balance}&lt;/p&gt;
+
+    &lt;/div&gt;
+  );
+
+}
+
+Customer.propTypes = {
+
+  name: PropTypes.string.isRequired,
+
+  accountNumber: PropTypes.string.isRequired,
+
+  balance: PropTypes.number.isRequired
+
+};
+
+export default Customer;</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">10</span>Test PropTypes Validation</h4>
+              <p>In <span class="inline-code">App.jsx</span>, intentionally pass the wrong data type:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="&lt;Customer\n  name=&quot;Rahul Sharma&quot;\n  accountNumber=&quot;1001&quot;\n  balance=&quot;50000&quot;\n/&gt;">Copy</button></div>
+                <pre><code>&lt;Customer
+  name="Rahul Sharma"
+  accountNumber="1001"
+  balance="50000"
+/&gt;</code></pre>
+              </div>
+              <p>Here, <span class="inline-code">balance</span> is passed as a string instead of a number.</p>
+              <p>Open the browser developer console.</p>
+              <div class="callout expected">
+                <h5>Expected Development Warning (wording may vary)</h5>
+                <p><span class="mono">Warning: Failed prop type: Invalid prop `balance` of type `string` supplied to `Customer`, expected `number`.</span></p>
+              </div>
+              <p>Now correct it:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="balance={50000}">Copy</button></div>
+                <pre><code>balance={50000}</code></pre>
+              </div>
+              <p>The warning should disappear.</p>
+              <div class="callout note">
+                <h5>Important</h5>
+                <p>PropTypes produces warnings; it does not automatically stop the component from rendering or provide production-grade data validation.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">11</span>Practical Activity</h4>
+              <p>Create a <span class="inline-code">BankEmployee</span> component with these properties:</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Property</th><th>Expected Type</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="inline-code">employeeName</span></td><td>string</td></tr>
+                    <tr><td><span class="inline-code">employeeId</span></td><td>string</td></tr>
+                    <tr><td><span class="inline-code">department</span></td><td>string</td></tr>
+                    <tr><td><span class="inline-code">salary</span></td><td>number</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Requirements:</p>
+              <ol>
+                <li>Create the component.</li>
+                <li>Pass employee information from <span class="inline-code">App</span>.</li>
+                <li>Display all information.</li>
+                <li>Add PropTypes validation.</li>
+                <li>Intentionally pass an incorrect salary type.</li>
+                <li>Observe the browser console warning.</li>
+                <li>Correct the value.</li>
+              </ol>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <ul>
+                  <li>Props pass data from parent to child.</li>
+                  <li>Props are read-only from the receiving component's perspective.</li>
+                  <li>The same component can display different information.</li>
+                  <li>PropTypes helps detect incorrect prop types during development.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="callout outcome">
+              <h5>Lab Outcome</h5>
+              <p>Pass data between components and validate props using PropTypes.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAB 12 -->
+        <section class="lab-section" id="lab12" data-lab="lab12">
+          <div class="lab-header">
+            <div class="lab-top">
+              <div>
+                <div class="lab-tag">Lab 12</div>
+                <h3>Component Composition</h3>
+                <p>Combine smaller reusable components into a complete React application interface.</p>
+              </div>
+              <label class="complete-toggle"><input type="checkbox" class="lab-complete" data-lab-id="lab12"> Mark lab complete</label>
+            </div>
+          </div>
+          <div class="lab-body">
+            <div class="step">
+              <h4><span class="step-num">1</span>What is Component Composition?</h4>
+              <p>Component composition means combining smaller components to create a larger application.</p>
+              <p>Imagine a bank application. We already created:</p>
+              <ul>
+                <li>Header component.</li>
+                <li>Customer component.</li>
+                <li>Account balance component.</li>
+                <li>Footer component.</li>
+              </ul>
+              <p>Now we combine all these components inside one main application.</p>
+              <div class="callout note">
+                <h5>Banking Analogy</h5>
+                <p>A bank has different departments that perform different responsibilities. When all departments work together, they operate as one bank. Similarly, individual React components work together to form a complete application.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">2</span>Create the Project Structure</h4>
+              <p>Organize your project as follows:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">Project Structure</span><button class="copy-btn" data-copy="src/\n│\n├── components/\n│   ├── Header.jsx\n│   ├── Customer.jsx\n│   ├── AccountBalance.jsx\n│   └── Footer.jsx\n│\n├── App.jsx\n│\n├── App.css\n│\n├── index.css\n│\n└── main.jsx">Copy</button></div>
+                <pre><code>src/
+│
+├── components/
+│   ├── Header.jsx
+│   ├── Customer.jsx
+│   ├── AccountBalance.jsx
+│   └── Footer.jsx
+│
+├── App.jsx
+│
+├── App.css
+│
+├── index.css
+│
+└── main.jsx</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">3</span>Create Header Component</h4>
+              <p>Create: <span class="inline-code">src/components/Header.jsx</span></p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function Header() {\n\n  return (\n\n    &lt;header&gt;\n\n      &lt;h1&gt;ABC Bank&lt;/h1&gt;\n\n      &lt;p&gt;Customer Management Portal&lt;/p&gt;\n\n    &lt;/header&gt;\n\n  );\n\n}\n\nexport default Header;">Copy</button></div>
+                <pre><code>function Header() {
+
+  return (
+
+    &lt;header&gt;
+
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+
+      &lt;p&gt;Customer Management Portal&lt;/p&gt;
+
+    &lt;/header&gt;
+
+  );
+
+}
+
+export default Header;</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">4</span>Create Customer Component</h4>
+              <p>Create: <span class="inline-code">src/components/Customer.jsx</span></p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import PropTypes from 'prop-types';\n\nfunction Customer({ name, accountNumber, balance }) {\n\n  return (\n\n    &lt;div className=&quot;customer-card&quot;&gt;\n\n      &lt;h3&gt;{name}&lt;/h3&gt;\n\n      &lt;p&gt;Account Number: {accountNumber}&lt;/p&gt;\n\n      &lt;p&gt;Balance: ₹{balance}&lt;/p&gt;\n\n    &lt;/div&gt;\n\n  );\n\n}\n\nCustomer.propTypes = {\n\n  name: PropTypes.string.isRequired,\n\n  accountNumber: PropTypes.string.isRequired,\n\n  balance: PropTypes.number.isRequired\n\n};\n\nexport default Customer;">Copy</button></div>
+                <pre><code>import PropTypes from 'prop-types';
+
+function Customer({ name, accountNumber, balance }) {
+
+  return (
+
+    &lt;div className="customer-card"&gt;
+
+      &lt;h3&gt;{name}&lt;/h3&gt;
+
+      &lt;p&gt;Account Number: {accountNumber}&lt;/p&gt;
+
+      &lt;p&gt;Balance: ₹{balance}&lt;/p&gt;
+
+    &lt;/div&gt;
+
+  );
+
+}
+
+Customer.propTypes = {
+
+  name: PropTypes.string.isRequired,
+
+  accountNumber: PropTypes.string.isRequired,
+
+  balance: PropTypes.number.isRequired
+
+};
+
+export default Customer;</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">5</span>Create Account Balance Component</h4>
+              <p>Create: <span class="inline-code">src/components/AccountBalance.jsx</span></p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function AccountBalance() {\n\n  return (\n\n    &lt;div className=&quot;balance-card&quot;&gt;\n\n      &lt;h2&gt;Bank Overview&lt;/h2&gt;\n\n      &lt;p&gt;Total Customers: 3&lt;/p&gt;\n\n      &lt;p&gt;Total Bank Balance: ₹245000&lt;/p&gt;\n\n    &lt;/div&gt;\n\n  );\n\n}\n\nexport default AccountBalance;">Copy</button></div>
+                <pre><code>function AccountBalance() {
+
+  return (
+
+    &lt;div className="balance-card"&gt;
+
+      &lt;h2&gt;Bank Overview&lt;/h2&gt;
+
+      &lt;p&gt;Total Customers: 3&lt;/p&gt;
+
+      &lt;p&gt;Total Bank Balance: ₹245000&lt;/p&gt;
+
+    &lt;/div&gt;
+
+  );
+
+}
+
+export default AccountBalance;</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">6</span>Create Footer Component</h4>
+              <p>Create: <span class="inline-code">src/components/Footer.jsx</span></p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="function Footer() {\n\n  return (\n\n    &lt;footer&gt;\n\n      &lt;p&gt;© 2026 ABC Bank. All Rights Reserved.&lt;/p&gt;\n\n    &lt;/footer&gt;\n\n  );\n\n}\n\nexport default Footer;">Copy</button></div>
+                <pre><code>function Footer() {
+
+  return (
+
+    &lt;footer&gt;
+
+      &lt;p&gt;© 2026 ABC Bank. All Rights Reserved.&lt;/p&gt;
+
+    &lt;/footer&gt;
+
+  );
+
+}
+
+export default Footer;</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">7</span>Combine All Components</h4>
+              <p>Open: <span class="inline-code">src/App.jsx</span></p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import Header from './components/Header';\n\nimport Customer from './components/Customer';\n\nimport AccountBalance from './components/AccountBalance';\n\nimport Footer from './components/Footer';\n\nfunction App() {\n\n  return (\n\n    &lt;div&gt;\n\n      &lt;Header /&gt;\n\n      &lt;AccountBalance /&gt;\n\n      &lt;h2&gt;Registered Customers&lt;/h2&gt;\n\n      &lt;Customer\n        name=&quot;Rahul Sharma&quot;\n        accountNumber=&quot;1001&quot;\n        balance={50000}\n      /&gt;\n\n      &lt;Customer\n        name=&quot;Priya Verma&quot;\n        accountNumber=&quot;1002&quot;\n        balance={120000}\n      /&gt;\n\n      &lt;Customer\n        name=&quot;Amit Kumar&quot;\n        accountNumber=&quot;1003&quot;\n        balance={75000}\n      /&gt;\n\n      &lt;Footer /&gt;\n\n    &lt;/div&gt;\n\n  );\n\n}\n\nexport default App;">Copy</button></div>
+                <pre><code>import Header from './components/Header';
+
+import Customer from './components/Customer';
+
+import AccountBalance from './components/AccountBalance';
+
+import Footer from './components/Footer';
+
+function App() {
+
+  return (
+
+    &lt;div&gt;
+
+      &lt;Header /&gt;
+
+      &lt;AccountBalance /&gt;
+
+      &lt;h2&gt;Registered Customers&lt;/h2&gt;
+
+      &lt;Customer
+        name="Rahul Sharma"
+        accountNumber="1001"
+        balance={50000}
+      /&gt;
+
+      &lt;Customer
+        name="Priya Verma"
+        accountNumber="1002"
+        balance={120000}
+      /&gt;
+
+      &lt;Customer
+        name="Amit Kumar"
+        accountNumber="1003"
+        balance={75000}
+      /&gt;
+
+      &lt;Footer /&gt;
+
+    &lt;/div&gt;
+
+  );
+
+}
+
+export default App;</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <h4><span class="step-num">8</span>Add Basic CSS</h4>
+              <p>Open: <span class="inline-code">src/App.css</span></p>
+              <p>Write:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">CSS</span><button class="copy-btn" data-copy="header {\n  background: #123b70;\n  color: white;\n  padding: 20px;\n  text-align: center;\n}\n\n.customer-card {\n  background: #f2f5f9;\n  padding: 15px;\n  margin: 12px;\n  border-radius: 8px;\n  border: 1px solid #ddd;\n}\n\n.balance-card {\n  background: #e4f1ff;\n  padding: 20px;\n  margin: 15px;\n  border-radius: 8px;\n}\n\nfooter {\n  background: #123b70;\n  color: white;\n  padding: 15px;\n  text-align: center;\n}">Copy</button></div>
+                <pre><code>header {
+  background: #123b70;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+.customer-card {
+  background: #f2f5f9;
+  padding: 15px;
+  margin: 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.balance-card {
+  background: #e4f1ff;
+  padding: 20px;
+  margin: 15px;
+  border-radius: 8px;
+}
+
+footer {
+  background: #123b70;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}</code></pre>
+              </div>
+              <p>Ensure <span class="inline-code">App.css</span> is imported at the top of <span class="inline-code">App.jsx</span>:</p>
+              <div class="code-block">
+                <div class="code-head"><span class="code-lang">JSX</span><button class="copy-btn" data-copy="import './App.css';">Copy</button></div>
+                <pre><code>import './App.css';</code></pre>
+              </div>
+              <div class="callout expected">
+                <h5>Expected Output</h5>
+                <p><strong>ABC Bank</strong><br>Customer Management Portal<br><br><strong>Bank Overview</strong><br>Total Customers: 3<br>Total Bank Balance: ₹245000<br><br><strong>Registered Customers</strong><br>Rahul Sharma<br>Account Number: 1001<br>₹50,000<br><br>Priya Verma<br>Account Number: 1002<br>₹1,20,000<br><br>Amit Kumar<br>Account Number: 1003<br>₹75,000<br><br>© 2026 ABC Bank. All Rights Reserved.</p>
+              </div>
+              <div class="callout observe">
+                <h5>What to Observe</h5>
+                <ul>
+                  <li>The main <span class="inline-code">App</span> component combines multiple components.</li>
+                  <li>Each component performs an individual responsibility.</li>
+                  <li><span class="inline-code">Customer</span> is reused multiple times.</li>
+                  <li>Props provide different data to each <span class="inline-code">Customer</span> component.</li>
+                  <li>The complete application is assembled through component composition.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="callout outcome">
+              <h5>Lab Outcome</h5>
+              <p>Build a complete React interface by combining independent reusable components.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="footer">
+        Day 1 Lab Guide &middot; Introduction to React and Basic Concepts &middot; Built for easy classroom follow-along.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'day1-react-labguide-progress-v1';
+      const labCheckboxes = Array.from(document.querySelectorAll('.lab-complete'));
+      const progressFill = document.getElementById('progressFill');
+      const progressText = document.getElementById('progressText');
+      const progressNote = document.getElementById('progressNote');
+      const menuBtn = document.getElementById('menuBtn');
+      const sidebar = document.getElementById('sidebar');
+      const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+      const sections = Array.from(document.querySelectorAll('.lab-section'));
+
+      function loadState() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+        catch { return {}; }
+      }
+
+      function saveState(state) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function updateProgress() {
+        const total = labCheckboxes.length;
+        const done = labCheckboxes.filter(cb => cb.checked).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        progressFill.style.width = pct + '%';
+        progressText.textContent = pct + '%';
+        progressNote.textContent = done + ' of ' + total + ' labs completed';
+      }
+
+      const state = loadState();
+      labCheckboxes.forEach(cb => {
+        const id = cb.dataset.labId;
+        cb.checked = !!state[id];
+        cb.addEventListener('change', () => {
+          const s = loadState();
+          s[id] = cb.checked;
+          saveState(s);
+          updateProgress();
+        });
+      });
+      updateProgress();
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const raw = btn.getAttribute('data-copy') || '';
+          const text = raw.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+          try {
+            await navigator.clipboard.writeText(text);
+            const old = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1400);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            const old = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1400);
+          }
+        });
+      });
+
+      if (menuBtn) {
+        menuBtn.addEventListener('click', () => {
+          const open = sidebar.classList.toggle('open');
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 920) {
+            sidebar.classList.remove('open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
+          }
+        });
+      }, { rootMargin: '-20% 0px -70% 0px', threshold: 0.01 });
+
+      sections.forEach(s => observer.observe(s));
+    })();
+  </script>
+</body>
+</html>
