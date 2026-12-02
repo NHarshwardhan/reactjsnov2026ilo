@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAY 4 React Router and API Integration | React Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM
+   ============================================================ */
+:root{
+  --ink:#2c353b;
+  --ink-soft:#566169;
+  --paper:#fafbfc;
+  --paper-2:#eef2f5;
+  --surface:#ffffff;
+  --stage:#222b32;
+  --stage-2:#2f3b44;
+  --teal:#0694d1;
+  --teal-d:#0574a4;
+  --teal-l:#e6f4fb;
+  --coral:#e08a3c;
+  --coral-l:#fdf0e2;
+  --amber:#e0a32e;
+  --amber-l:#fcf3dc;
+  --green:#2f8b62;
+  --green-l:#e0f1e8;
+  --red:#c0473f;
+  --red-l:#f8e3e1;
+  --blue:#3c6bb0;
+  --blue-l:#e6eefb;
+  --line:#dfe5e9;
+  --muted:#7b8791;
+  --shadow:0 24px 60px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.18);
+  --radius:18px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --font-hand:'Caveat',cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font-body);
+  background:var(--stage);
+  background-image:radial-gradient(1200px 600px at 50% -10%,#243241 0%,transparent 60%);
+  color:var(--ink);
+  overflow:hidden;
+  height:100vh;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font-family:inherit;cursor:pointer}
+
+#deck{position:relative;height:100vh;width:100vw;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:16px 18px 60px;align-items:flex-start;justify-content:center}
+.slide.active{display:flex;animation:slideIn .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+.sheet{
+  position:relative;width:min(1700px,100%);height:100%;
+  background:#fff;
+  background-image:linear-gradient(180deg,#fff 0%,var(--paper) 100%);
+  border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.6);
+}
+.sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 78%,var(--amber) 78%,var(--coral) 100%)}
+.sheet-inner{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:24px 38px 20px;font-size:15px;line-height:1.6;scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent}
+.sheet-inner::-webkit-scrollbar{width:8px}
+.sheet-inner::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b9c8d2,#9fb2be);border-radius:8px}
+
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);background:var(--teal-l);padding:6px 13px;border-radius:100px;margin-bottom:10px}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.15;margin:0}
+h1{font-size:clamp(40px,5.8vw,68px);letter-spacing:-.02em}
+h2{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.015em}
+h3{font-size:17px}
+h4{font-size:15px}
+.subtitle{font-size:15px;color:var(--ink-soft);margin:7px 0 0;max-width:900px;line-height:1.55}
+.lead{font-size:16px;line-height:1.7;color:var(--ink-soft)}
+p{line-height:1.6}
+strong{color:var(--ink);font-weight:700}
+code.inline{font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--teal-d)}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:14px;flex-wrap:wrap}
+.head-row h2{position:relative;padding-bottom:9px}
+.head-row h2::after{content:"";position:absolute;left:0;bottom:0;width:46px;height:3px;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.head-row .num{font-family:var(--font-head);font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:4px 10px;background:linear-gradient(180deg,#fff,var(--paper-2))}
+
+.sheet-foot{position:relative;flex:0 0 44px;width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-top:1px solid var(--line);background:rgba(250,251,252,.94);backdrop-filter:blur(4px);font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.sheet-foot .brand{display:flex;align-items:center;gap:9px}
+.brand-logo{height:19px;width:auto;display:block;background:#fff;border-radius:4px;padding:2px 5px;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.hero-logo{display:inline-block;background:#fff;border-radius:14px;padding:14px 22px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.hero-logo img{display:block;width:205px;height:auto}
+.page-num{font-variant-numeric:tabular-nums}
+
+.dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:50;background:rgba(20,27,36,.86);border:1px solid rgba(255,255,255,.12);padding:8px 12px;border-radius:100px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nav-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:17px;display:grid;place-items:center;transition:.2s}
+.nav-btn:hover{background:var(--teal);border-color:var(--teal);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.progress-track{width:min(36vw,300px);height:5px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#8ad4f0);border-radius:100px;transition:width .35s ease}
+.dock-count{color:#cfd8e0;font-size:13px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center;font-weight:600}
+.hint-key{color:#7d8b98;font-size:12px;padding:0 4px;white-space:nowrap}
+.dots{display:flex;gap:5px;align-items:center;max-width:min(30vw,260px);overflow:hidden}
+.dot-btn{width:7px;height:7px;border-radius:50%;border:none;background:rgba(255,255,255,.25);padding:0;transition:.2s;flex:0 0 auto}
+.dot-btn:hover{background:#fff;transform:scale(1.3)}
+.dot-btn.active{background:var(--amber);width:20px;border-radius:100px}
+.kbd{font-family:var(--font-mono);font-size:10px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:#cfd8e0}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.25,1)}
+.slide.active .reveal{opacity:1;transform:none}
+.slide.active .reveal:nth-child(1){transition-delay:.05s}
+.slide.active .reveal:nth-child(2){transition-delay:.12s}
+.slide.active .reveal:nth-child(3){transition-delay:.19s}
+.slide.active .reveal:nth-child(4){transition-delay:.26s}
+.slide.active .reveal:nth-child(5){transition-delay:.33s}
+.slide.active .reveal:nth-child(6){transition-delay:.40s}
+
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:1000px){.two-col{grid-template-columns:1fr}}
+
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 1px 0 rgba(24,36,48,.03);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card.hoverable{cursor:pointer}
+.card.hoverable:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(24,36,48,.1);border-color:#c9d8d5}
+.card .ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:15px;margin-bottom:9px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-weight:700}
+.card h3{margin-bottom:6px;font-size:17px}
+.card p{font-size:14px;color:var(--ink-soft);margin:0;line-height:1.55}
+
+.bullets{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.bullets li{position:relative;padding:5px 9px 5px 28px;font-size:14px;color:var(--ink-soft);line-height:1.55;border-radius:8px;transition:background .16s,color .16s,opacity .16s;cursor:pointer}
+.bullets li::before{content:"";position:absolute;left:9px;top:11px;width:8px;height:8px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+.bullets li:hover{background:var(--paper-2)}
+.bullets li.done{color:var(--muted);text-decoration:line-through;opacity:.72}
+.bullets li.done::before{background:var(--green);transform:rotate(45deg) scale(1.15)}
+.bullets.coral li::before{background:var(--coral)}
+.bullets.amber li::before{background:var(--amber)}
+.callout{border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 10px 10px 0;padding:12px 16px;font-size:14.5px;color:#185d7d;line-height:1.6}
+.callout.coral{border-color:var(--coral);background:var(--coral-l);color:#8c4129}
+.callout.amber{border-color:var(--amber);background:var(--amber-l);color:#7a5616}
+.callout.green{border-color:var(--green);background:var(--green-l);color:#206346}
+.section-band{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-l);border-left:4px solid var(--teal);border-radius:8px;padding:7px 12px;margin-bottom:12px;line-height:1.45}
+.subhead{font-size:13.5px;font-weight:700;color:var(--teal-d);border-left:3px solid var(--teal);padding:4px 0 4px 11px;margin:15px 0 8px;line-height:1.35}
+.mini-head{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.spacer{height:14px}
+.center{text-align:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:11px;font-weight:600;color:var(--ink-soft)}
+.chip.teal{background:var(--teal-l);border-color:#bcdfe9;color:var(--teal-d)}
+.chip.coral{background:var(--coral-l);border-color:#f0c9bd;color:#9b4327}
+.chip.amber{background:var(--amber-l);border-color:#ecd39a;color:#8a5e12}
+.chip.green{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+/* ============================================================
+   CODE, DIAGRAMS AND CONTENT BLOCKS
+   ============================================================ */
+.code-wrap{position:relative;margin:8px 0 0;border-radius:8px}
+.code-head{display:flex;align-items:center;justify-content:space-between;background:var(--stage-2);color:#a9b6c2;padding:6px 11px;border-radius:8px 8px 0 0;font-size:12px;font-family:var(--font-mono)}
+.code-head .file{color:#79cdf5}
+.copy-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cfd8e0;border-radius:6px;padding:3px 9px;font-size:10.5px;transition:.2s}
+.copy-btn:hover{background:var(--teal);color:#fff}
+pre{margin:0;background:#0f1620;color:#dbe4ec;border-radius:0 0 8px 8px;padding:12px 14px;overflow-x:auto;font-family:var(--font-mono);font-size:12.75px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.code-wrap.compact pre{font-size:10.2px;line-height:1.45;padding:9px 12px}
+.code-wrap.tight pre{font-size:11.5px;line-height:1.55;padding:10px 13px}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#5f7183;font-style:italic}pre .f{color:#82aaff}pre .n{color:#f78c6c}
+
+.flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fnode{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:10px;padding:9px 12px;text-align:center;min-width:88px;box-shadow:0 2px 6px rgba(24,36,48,.04)}
+.fnode .n{display:block;font-family:var(--font-head);font-size:13.5px;font-weight:700}
+.fnode .s{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.farr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:transparent;color:var(--coral);font-weight:800;font-size:13px}
+.fnode.alt{border-top-color:var(--amber)}
+.fnode.alt2{border-top-color:var(--blue)}
+.fnode.green{border-top-color:var(--green)}
+
+.panel{border-radius:12px;padding:14px 16px;border:1px solid;transition:.25s}
+.panel.bad{background:var(--red-l);border-color:#f0c4c0}
+.panel.good{background:var(--green-l);border-color:#bfe0cf}
+.panel .tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;margin-bottom:7px}
+.panel.bad .tag{color:var(--red)}
+.panel.good .tag{color:var(--green)}
+.panel .txt{font-family:var(--font-mono);font-size:12.5px;line-height:1.55;color:var(--ink)}
+.panel .note{font-size:12.5px;color:var(--ink-soft);margin-top:8px;line-height:1.5}
+.vs{display:grid;grid-template-columns:1fr 34px 1fr;gap:8px;align-items:stretch}
+@media(max-width:780px){.vs{grid-template-columns:1fr}}
+.vs .arrow-mid{display:grid;place-items:center;font-size:20px;color:var(--muted)}
+
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px;margin-top:8px}
+table.tbl th{background:var(--ink);color:#fff;text-align:left;padding:9px 12px;font-weight:600;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+table.tbl td{border-bottom:1px solid var(--line);padding:9px 12px;vertical-align:top;line-height:1.45}
+table.tbl tbody tr:last-child td{border-bottom:none}
+table.tbl tr:nth-child(even) td{background:rgba(238,242,245,.6)}
+table.tbl td:first-child{font-weight:600;color:var(--ink)}
+table.tbl code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d)}
+
+.tree{font-family:var(--font-mono);font-size:13px;line-height:1.9;background:var(--stage-2);color:#c9d4de;border-radius:10px;padding:14px 18px;overflow-x:auto}
+.tree .folder{color:#82aaff}.tree .file{color:#c3e88d}.tree .mark{color:#f78c6c;font-weight:700}
+
+.tap-card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:13px 16px;font-size:14px;line-height:1.6;color:var(--ink-soft);transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+.tap-card:hover{background:var(--teal-l);border-color:#bcdfe9;transform:translateY(-1px)}
+.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0}
+@media(max-width:1050px){.step-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.step-grid{grid-template-columns:1fr}}
+.step-card{display:flex;gap:10px;align-items:flex-start;min-height:64px}
+.step-card .step-n{flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:12px;font-weight:700}
+
+.slide.divider .sheet{background:var(--ink);border-color:#2a3947}
+.slide.divider .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0)}
+.slide.divider .sheet-inner{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background-image:radial-gradient(600px 400px at 85% 40%,rgba(6,148,209,.28),transparent 70%)}
+.slide.divider h2{color:#fff;font-size:clamp(38px,6vw,72px);letter-spacing:-.03em;max-width:900px}
+.slide.divider .kicker{background:rgba(255,255,255,.1);color:#8fd4f5}
+.slide.divider .subtitle{color:#9fb0bd;font-size:17px}
+.slide.divider .big-index{position:absolute;right:46px;top:60px;font-family:var(--font-head);font-size:180px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.slide.divider .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+
+.slide.title .sheet{background:var(--ink)}
+.slide.title .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber))}
+.slide.title .sheet-inner{display:flex;flex-direction:column;justify-content:center;background-image:radial-gradient(700px 500px at 80% 30%,rgba(6,148,209,.3),transparent 70%),radial-gradient(500px 400px at 10% 90%,rgba(224,138,60,.18),transparent 70%)}
+.slide.title .badge{display:inline-flex;gap:10px;align-items:center;color:#8fd4f5;font-weight:700;letter-spacing:.18em;font-size:13px;text-transform:uppercase;margin-bottom:18px}
+.slide.title .badge .ln{width:34px;height:2px;background:var(--amber)}
+.slide.title h1{color:#fff;max-width:960px}
+.slide.title h1 .em{color:#69c6f2}
+.slide.title .sub{color:#b7c4cf;font-size:20px;margin-top:18px;max-width:760px;line-height:1.6}
+.slide.title .meta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.slide.title .meta .m{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:8px 15px;color:#d6e0e7;font-size:14px;font-weight:600}
+.slide.title .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+.slide.title .orbit{position:absolute;right:6%;top:50%;transform:translateY(-50%);width:250px;height:250px;opacity:.5}
+@media(max-width:900px){.slide.title .orbit{display:none}}
+
+/* ============================================================
+   LIVE DEMO COMPONENTS
+   ============================================================ */
+.browser{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 26px rgba(24,36,48,.12)}
+.browser-bar{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#f5f8fa,#e9eff3);border-bottom:1px solid var(--line);padding:8px 12px}
+.lights{display:flex;gap:5px}
+.lights i{display:block;width:9px;height:9px;border-radius:50%;background:#d9e1e7}
+.lights i:nth-child(1){background:#e58a7f}
+.lights i:nth-child(2){background:#e8c06a}
+.lights i:nth-child(3){background:#86c69d}
+.urlbar{flex:1;background:#fff;border:1px solid var(--line);border-radius:100px;padding:5px 12px;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.urlbar b{color:var(--teal-d);font-weight:600}
+.demo-nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:#fff}
+.demo-nav button{border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);border-radius:100px;padding:6px 12px;font-size:12px;font-weight:700;transition:.18s}
+.demo-nav button:hover{border-color:var(--teal);color:var(--teal-d)}
+.demo-nav button.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.demo-view{padding:24px 20px;min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(500px 240px at 50% 0%,rgba(6,148,209,.09),transparent 70%)}
+.demo-view h3{font-size:25px;color:var(--ink);margin-bottom:6px}
+.demo-view p{font-size:14px;color:var(--ink-soft);margin:0;max-width:430px}
+.demo-route-tag{display:inline-block;font-family:var(--font-mono);font-size:11px;background:var(--teal-l);color:var(--teal-d);border:1px solid #bcdfe9;border-radius:100px;padding:4px 10px;margin-bottom:10px}
+.demo-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.demo-stat{font-size:11.5px;font-weight:700;border-radius:100px;padding:5px 10px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-soft)}
+.demo-stat b{color:var(--green)}
+.fetch-demo{background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);border-radius:14px;padding:15px}
+.demo-actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.demo-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700;transition:.18s}
+.demo-btn:hover{border-color:var(--teal);background:var(--teal-l);transform:translateY(-1px)}
+.demo-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.demo-btn.danger{background:var(--red-l);border-color:#f0c4c0;color:var(--red)}
+.demo-output{min-height:136px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-soft);line-height:1.55}
+.demo-output .state-line{display:flex;align-items:center;gap:8px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.demo-output .state-line .pip{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.demo-output.loading .state-line .pip{background:var(--amber);animation:pulse 1s infinite}
+.demo-output.success .state-line .pip{background:var(--green)}
+.demo-output.error .state-line .pip{background:var(--red)}
+.demo-output .person{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:5px 0}
+.demo-output .person:last-child{border-bottom:none}
+.demo-output .person b{font-size:12.5px;color:var(--ink)}
+.demo-output .person span{font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+.quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:12px}
+.quiz-q .q{font-size:13.5px;font-weight:700;margin-bottom:10px;display:flex;align-items:center}
+.qnum{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--teal);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:800;margin-right:8px;flex:none}
+.opts{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+.opt{position:relative;border:1px solid var(--line);border-radius:8px;padding:8px 32px 8px 12px;font-size:12.5px;cursor:pointer;transition:.18s;background:var(--paper);font-weight:500;color:var(--ink-soft);user-select:none}
+.opt::after{content:"";position:absolute;right:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;border:2px solid var(--line);border-radius:50%;transition:.18s}
+.opt:hover{border-color:var(--teal);background:var(--teal-l)}
+.opt.correct{background:var(--green-l);border-color:var(--green);color:var(--green);font-weight:700}
+.opt.correct::after{content:"✓";border-color:var(--green);background:var(--green);color:#fff;font-size:10px;display:grid;place-items:center;line-height:1}
+.opt.wrong{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.opt.locked{cursor:default}
+.opt.locked:hover{border-color:var(--line);background:var(--paper)}
+.opt.locked.correct:hover{background:var(--green-l);border-color:var(--green)}
+.opt.locked.wrong:hover{background:var(--red-l);border-color:var(--red)}
+.expl{display:none;margin-top:9px;font-size:13px;color:var(--ink-soft);border-left:3px solid var(--amber);padding-left:10px;line-height:1.5}
+.expl.show{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sim-card{background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);border-radius:14px;padding:16px}
+.sim-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sim-balance{font-family:var(--font-head);font-size:clamp(30px,3.4vw,42px);font-weight:800;color:var(--teal-d);line-height:1.1;margin:6px 0 2px}
+.quiz-score{color:#ffe0a3;font-size:12px;font-weight:800;padding:5px 11px;border-radius:100px;background:rgba(224,163,46,.18);border:1px solid rgba(224,163,46,.35);font-variant-numeric:tabular-nums;white-space:nowrap}
+.reset-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:15px;display:grid;place-items:center;transition:.2s;cursor:pointer}
+.reset-btn:hover{background:var(--amber);border-color:var(--amber)}
+
+@media(max-width:1050px){
+  .sheet-inner{padding:22px 24px 18px}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .g3{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr}
+  .sheet-foot{padding:0 16px;font-size:10px}
+  .hint-key{display:none}
+}
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  #deck{height:auto}
+  .slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}
+  .dock{display:none}
+  .sheet{box-shadow:none;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 01 TITLE -->
+<section class="slide title active">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <svg class="orbit" viewBox="0 0 250 250" fill="none" stroke="#69c6f2" stroke-width="1.2">
+        <circle cx="125" cy="125" r="100" opacity=".3"/><circle cx="125" cy="125" r="66" opacity=".45"/>
+        <circle cx="125" cy="125" r="30" opacity=".6"/>
+        <circle cx="125" cy="25" r="7" fill="#69c6f2" stroke="none"/>
+        <circle cx="191" cy="75" r="5" fill="#69c6f2" stroke="none"/>
+        <circle cx="59" cy="185" r="5" fill="#e08a3c" stroke="none"/>
+        <path d="M125 25 A100 100 0 0 1 191 75" stroke="#69c6f2" stroke-width="2"/>
+        <path d="M191 75 A100 100 0 0 1 59 185" stroke="#69c6f2" stroke-width="2"/>
+      </svg>
+      <div class="reveal"><div class="hero-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div></div>
+      <div class="reveal"><div class="badge"><span class="ln"></span> DAY 4 · React Training</div></div>
+      <div class="reveal"><h1>React Router<br><span class="em">and API Integration</span></h1></div>
+      <div class="reveal"><p class="sub">Navigate a React application without full page reloads, connect it to backend APIs, and reuse data-fetching logic with Hooks — continuing the ABC Bank example.</p></div>
+      <div class="reveal">
+        <div class="meta">
+          <span class="m">◈ React Router</span>
+          <span class="m">◈ Fetch API &amp; Axios</span>
+          <span class="m">◈ Hooks &amp; custom useFetch</span>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">01 / 55</span></div>
+  </div>
+</section>
+
+<!-- 02 ROADMAP -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Roadmap</span><h2>Today's topics</h2><p class="subtitle">Four modules, one continuing ABC Bank application. Click a card to jump to that section.</p></div>
+        <span class="num">00 · AGENDA</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card hoverable" data-goto="5"><div class="ico">01</div><h3>React Router</h3><p>Pages, links, nested routes, URL parameters, redirects and 404 pages.</p></div>
+        <div class="card hoverable" data-goto="27"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Fetch API</h3><p>GET and POST requests, loading states and error handling.</p></div>
+        <div class="card hoverable" data-goto="35"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>Axios</h3><p>A concise HTTP client and how it differs from Fetch.</p></div>
+        <div class="card hoverable" data-goto="40"><div class="ico" style="background:var(--green-l);color:var(--green)">04</div><h3>React Hooks</h3><p>useState, useEffect, dependency arrays and cleanup.</p></div>
+        <div class="card hoverable" data-goto="48"><div class="ico" style="background:var(--coral-l);color:var(--coral)">05</div><h3>Custom Hooks</h3><p>Build a reusable useFetch Hook for real API data.</p></div>
+        <div class="card hoverable" data-goto="53"><div class="ico" style="background:var(--ink);color:#fff">?</div><h3>Quiz</h3><p>Eight questions to check your understanding.</p></div>
+      </div>
+      <div class="callout reveal" style="margin-top:12px">We will keep using the <strong>ABC Bank Management System</strong> so every concept has a practical context.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">02 / 55</span></div>
+  </div>
+</section>
+
+<!-- 03 ABC BANK CONTEXT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Running example</span><h2>ABC Bank — a multi-page React application</h2><p class="subtitle">Our application has several screens, and customers expect to move between them instantly.</p></div>
+        <span class="num">00 · CONTEXT</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card"><div class="ico">01</div><h3>Home</h3><p>The public landing page with bank information.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Customer Dashboard</h3><p>Balance, profile and account overview.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>Account Details</h3><p>Account number, type and branch information.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">04</div><h3>Transaction History</h3><p>Deposits, withdrawals and transfers.</p></div>
+        <div class="card"><div class="ico" style="background:var(--coral-l);color:var(--coral)">05</div><h3>Login</h3><p>Authenticate before entering the dashboard.</p></div>
+        <div class="card" style="background:var(--ink);border-color:var(--ink)"><div class="ico" style="background:rgba(255,255,255,.12);color:#fff">↔</div><h3 style="color:#fff">Navigation</h3><p style="color:#aebcc7">React Router connects these screens without reloading the whole site.</p></div>
+      </div>
+      <div class="flow reveal" style="margin-top:14px">
+        <div class="fnode"><span class="n">Customer clicks</span><span class="s">Dashboard</span></div><span class="farr">→</span>
+        <div class="fnode alt"><span class="n">URL changes</span><span class="s">/dashboard</span></div><span class="farr">→</span>
+        <div class="fnode alt2"><span class="n">Component renders</span><span class="s">no full reload</span></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">03 / 55</span></div>
+  </div>
+</section>
+
+<!-- 04 DIVIDER MODULE 1 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">01</span>
+      <div class="kicker">Module 01</div>
+      <h2>React Router</h2>
+      <p class="subtitle">Move between pages and views without reloading the entire website.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">04 / 55</span></div>
+  </div>
+</section>
+
+<!-- 05 WHAT IS REACT ROUTER -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Definition</span><h2>What is React Router?</h2><p class="subtitle">The library that maps URLs to React components.</p></div>
+        <span class="num">01 · ROUTER</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">React Router is a library used to navigate between different pages or views in a React application <strong>without reloading the entire website</strong>.</div>
+          <div class="subhead">What it enables</div>
+          <ul class="bullets">
+            <li>A different component for each URL.</li>
+            <li>Fast client-side transitions — no full document reload.</li>
+            <li>Shareable URLs such as <code class="inline">/dashboard</code> and <code class="inline">/transaction/101</code>.</li>
+            <li>Browser back and forward buttons keep working.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="subhead">How navigation feels</div>
+          <div class="flow" style="flex-direction:column;align-items:stretch">
+            <div class="fnode" style="text-align:left"><span class="n">1 · Customer clicks a link</span><span class="s">Inside the React application</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt" style="text-align:left"><span class="n">2 · Router reads the new URL</span><span class="s">/dashboard</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt2" style="text-align:left"><span class="n">3 · Matching component renders</span><span class="s">Only the view changes</span></div>
+          </div>
+          <div class="callout green" style="margin-top:10px">The browser page does <strong>not</strong> reload. This is the single-page application (SPA) experience.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">05 / 55</span></div>
+  </div>
+</section>
+
+<!-- 06 ABC BANK PAGES -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> ABC Bank scenario</span><h2>Our application has these pages</h2><p class="subtitle">Each page will become a route with its own URL and component.</p></div>
+        <span class="num">01 · PAGES</span>
+      </div>
+      <div class="step-grid reveal">
+        <div class="step-card tap-card"><span class="step-n">01</span><span><strong>Home</strong><br>Public welcome page and bank information.</span></div>
+        <div class="step-card tap-card"><span class="step-n">02</span><span><strong>Customer Dashboard</strong><br>Balance, profile and quick actions.</span></div>
+        <div class="step-card tap-card"><span class="step-n">03</span><span><strong>Account Details</strong><br>Account number, branch and account type.</span></div>
+        <div class="step-card tap-card"><span class="step-n">04</span><span><strong>Transaction History</strong><br>A list of deposits, withdrawals and transfers.</span></div>
+        <div class="step-card tap-card"><span class="step-n">05</span><span><strong>Login</strong><br>Customer authentication before the dashboard.</span></div>
+        <div class="step-card tap-card" style="border-left-color:var(--amber);background:var(--amber-l)"><span class="step-n" style="background:#fff;color:#8a5e12">↔</span><span><strong>React Router</strong><br>Lets customers move between all of them instantly.</span></div>
+      </div>
+      <div class="callout reveal" style="margin-top:12px">Without a router, every page would need its own HTML document and the browser would reload the entire application on every click.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">06 / 55</span></div>
+  </div>
+</section>
+
+<!-- 07 INSTALL -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Step 1</span><h2>Install React Router</h2><p class="subtitle">Open the terminal inside your React project folder.</p></div>
+        <span class="num">01 · SETUP</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>npm install react-router</pre>
+      </div>
+      <div class="subhead reveal">Which APIs do we use?</div>
+      <div class="callout reveal">For current React Router declarative applications, we can use <code class="inline">BrowserRouter</code>, <code class="inline">Routes</code>, <code class="inline">Route</code>, <code class="inline">Link</code> and other APIs from <code class="inline">react-router</code>.</div>
+      <div class="step-grid reveal" style="margin-top:12px">
+        <div class="step-card tap-card"><span class="step-n">1</span><span><strong>BrowserRouter</strong><br>Enables browser-based routing.</span></div>
+        <div class="step-card tap-card"><span class="step-n">2</span><span><strong>Routes &amp; Route</strong><br>Match URLs to components.</span></div>
+        <div class="step-card tap-card"><span class="step-n">3</span><span><strong>Link</strong><br>Navigates without a page reload.</span></div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:10px">Run the command once per project. It adds React Router to the project's dependencies.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">07 / 55</span></div>
+  </div>
+</section>
+
+<!-- 08 CONFIGURE ROUTER -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Step 2</span><h2>Configure the router</h2><p class="subtitle">Wrap the application once, at the entry point.</p></div>
+        <span class="num">01 · MAIN.JSX</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">main.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  &lt;BrowserRouter&gt;
+    &lt;App /&gt;
+  &lt;/BrowserRouter&gt;
+);</pre>
+      </div>
+      <div class="flow reveal" style="margin-top:14px">
+        <div class="fnode"><span class="n">main.jsx</span><span class="s">entry point</span></div><span class="farr">→</span>
+        <div class="fnode alt"><span class="n">BrowserRouter</span><span class="s">routing context</span></div><span class="farr">→</span>
+        <div class="fnode alt2"><span class="n">App</span><span class="s">contains routes</span></div>
+      </div>
+      <div class="callout reveal" style="margin-top:12px">Only one <code class="inline">BrowserRouter</code> is normally needed, and it should sit near the top of the component tree.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">08 / 55</span></div>
+  </div>
+</section>
+
+<!-- 09 WHAT IS HAPPENING -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Understand the setup</span><h2>What is happening?</h2><p class="subtitle">Three small pieces work together.</p></div>
+        <span class="num">01 · EXPLAINED</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card"><div class="ico">01</div><h3>BrowserRouter</h3><p>Enables browser-based routing and listens to URL changes.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Routing context</h3><p>It makes routing functionality available to the components inside it.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>App</h3><p><code class="inline">App</code> contains our application routes.</p></div>
+      </div>
+      <div class="callout reveal" style="margin-top:14px">The components inside <code class="inline">&lt;BrowserRouter&gt;</code> can now use <code class="inline">Routes</code>, <code class="inline">Route</code>, <code class="inline">Link</code>, <code class="inline">useParams</code> and the other routing APIs.</div>
+      <div class="vs reveal" style="margin-top:14px">
+        <div class="panel bad"><span class="tag">Without a router</span><div class="txt">Click → server request → whole page reloads</div><div class="note">Navigation feels slower and the application state is lost.</div></div>
+        <div class="arrow-mid">→</div>
+        <div class="panel good"><span class="tag">With React Router</span><div class="txt">Click → URL changes → matching component renders</div><div class="note">The browser stays on the same document, so navigation feels instant.</div></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">09 / 55</span></div>
+  </div>
+</section>
+
+<!-- 10 WHAT IS A ROUTE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Core idea</span><h2>What is a route?</h2><p class="subtitle">A route connects a URL with a React component.</p></div>
+        <span class="num">01 · ROUTES</span>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>URL</th><th>Component</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>Home</td><td>Public landing page</td></tr>
+          <tr><td><code>/dashboard</code></td><td>Dashboard</td><td>Customer overview</td></tr>
+          <tr><td><code>/transactions</code></td><td>Transactions</td><td>Transaction history</td></tr>
+          <tr><td><code>/login</code></td><td>Login</td><td>Customer authentication</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col reveal" style="margin-top:14px">
+        <div class="callout">The URL is the address the customer sees. The component is what React renders for that address.</div>
+        <div class="flow" style="margin:0">
+          <div class="fnode"><span class="n">URL</span><span class="s">/dashboard</span></div><span class="farr">→</span>
+          <div class="fnode alt"><span class="n">Route</span><span class="s">matching rule</span></div><span class="farr">→</span>
+          <div class="fnode alt2"><span class="n">Component</span><span class="s">&lt;Dashboard /&gt;</span></div>
+        </div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:12px">Each route defines one URL pattern and the element that should appear when that pattern matches.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">10 / 55</span></div>
+  </div>
+</section>
+
+<!-- 11 APP ROUTES -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Create pages</span><h2>Routes and links in App.jsx</h2><p class="subtitle">Each component is simple; the router decides which one is visible.</p></div>
+        <span class="num">01 · APP.JSX</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { Routes, Route, Link } from "react-router";
+
+function Home() {
+  return &lt;h2&gt;Welcome to ABC Bank&lt;/h2&gt;;
+}
+
+function Dashboard() {
+  return &lt;h2&gt;Customer Dashboard&lt;/h2&gt;;
+}
+
+function Transactions() {
+  return &lt;h2&gt;Transaction History&lt;/h2&gt;;
+}
+
+function Login() {
+  return &lt;h2&gt;Customer Login&lt;/h2&gt;;
+}
+
+function App() {
+  return (
+    &lt;&gt;
+      &lt;nav&gt;
+        &lt;Link to="/"&gt;Home&lt;/Link&gt; |
+        &lt;Link to="/dashboard"&gt;Dashboard&lt;/Link&gt; |
+        &lt;Link to="/transactions"&gt;Transactions&lt;/Link&gt; |
+        &lt;Link to="/login"&gt;Login&lt;/Link&gt;
+      &lt;/nav&gt;
+
+      &lt;Routes&gt;
+        &lt;Route path="/" element={&lt;Home /&gt;} /&gt;
+        &lt;Route path="/dashboard" element={&lt;Dashboard /&gt;} /&gt;
+        &lt;Route path="/transactions" element={&lt;Transactions /&gt;} /&gt;
+        &lt;Route path="/login" element={&lt;Login /&gt;} /&gt;
+      &lt;/Routes&gt;
+    &lt;/&gt;
+  );
+}
+
+export default App;</pre>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">11 / 55</span></div>
+  </div>
+</section>
+
+<!-- 12 OBSERVE + LINK -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Observe</span><h2>What should students observe?</h2><p class="subtitle">Click the links in the running application and watch the browser.</p></div>
+        <span class="num">01 · BEHAVIOUR</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <ul class="bullets">
+            <li>Click <strong>Dashboard</strong>: the Dashboard component appears.</li>
+            <li>Click <strong>Transactions</strong>: the Transactions component appears.</li>
+            <li>The URL changes to match the selected page.</li>
+            <li>The whole browser page does <strong>not</strong> reload.</li>
+          </ul>
+          <div class="callout green" style="margin-top:10px">Only the view inside the application changes — the document stays loaded.</div>
+        </div>
+        <div>
+          <div class="subhead">Link vs. normal anchor</div>
+          <div class="vs">
+            <div class="panel bad"><span class="tag"><span class="x">✕</span> HTML anchor</span><div class="txt">&lt;a href="/dashboard"&gt;Dashboard&lt;/a&gt;</div><div class="note">Asks the browser for a new document, causing a full reload.</div></div>
+            <div class="arrow-mid">→</div>
+            <div class="panel good"><span class="tag"><span class="v">✓</span> React Router</span><div class="txt">&lt;Link to="/dashboard"&gt;Dashboard&lt;/Link&gt;</div><div class="note">Lets React Router update the view without reloading the page.</div></div>
+          </div>
+          <div class="callout amber" style="margin-top:10px"><strong>Important:</strong> Use React Router's <code class="inline">Link</code> instead of a normal HTML anchor for internal application navigation.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">12 / 55</span></div>
+  </div>
+</section>
+
+<!-- 13 ROUTER DEMO -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Practice simulation</span><h2>Try client-side navigation</h2><p class="subtitle">Click the bank links and watch the URL and the view change — without a reload.</p></div>
+        <span class="num">01 · DEMO</span>
+      </div>
+      <div class="two-col reveal">
+        <div class="browser">
+          <div class="browser-bar">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <div class="urlbar">https://abcbank.example<b id="demoUrl">/</b></div>
+          </div>
+          <div class="demo-nav" id="demoNav">
+            <button type="button" data-route="/" class="active">Home</button>
+            <button type="button" data-route="/dashboard">Dashboard</button>
+            <button type="button" data-route="/transactions">Transactions</button>
+            <button type="button" data-route="/login">Login</button>
+          </div>
+          <div class="demo-view">
+            <span class="demo-route-tag" id="demoRouteTag">Route /</span>
+            <h3 id="demoTitle">Welcome to ABC Bank</h3>
+            <p id="demoText">A simple home page. Choose another screen from the navigation above.</p>
+            <div class="demo-stats">
+              <span class="demo-stat">Full page reloads: <b id="demoReloads">0</b></span>
+              <span class="demo-stat">Route changes: <b id="demoChanges">0</b></span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">What should students observe?</div>
+          <ul class="bullets">
+            <li>The URL in the browser bar changes.</li>
+            <li>Only the content area updates.</li>
+            <li>The reload counter stays at <strong>0</strong>.</li>
+            <li>Every URL points to a different component.</li>
+          </ul>
+          <div class="callout" style="margin-top:10px">This is exactly what <code class="inline">&lt;Routes&gt;</code> and <code class="inline">&lt;Route&gt;</code> do in the code on the previous slides.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">13 / 55</span></div>
+  </div>
+</section>
+
+<!-- 14 NESTED ROUTES CONCEPT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Nested routes</span><h2>Routes inside another route</h2><p class="subtitle">Nested routes allow us to create routes inside another route.</p></div>
+        <span class="num">01 · NESTED</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">ABC Bank scenario</div>
+          <div class="tap-card">The customer dashboard has multiple sections. The dashboard stays visible while one section changes inside it.</div>
+          <div class="tree" style="margin-top:10px"><span class="folder">/dashboard</span>
+  <span class="mark">├──</span> <span class="file">profile</span>
+  <span class="mark">├──</span> <span class="file">balance</span>
+  <span class="mark">└──</span> <span class="file">settings</span></div>
+        </div>
+        <div>
+          <div class="subhead">Parent + child relationship</div>
+          <div class="flow" style="flex-direction:column;align-items:stretch">
+            <div class="fnode" style="text-align:left"><span class="n">Parent route · /dashboard</span><span class="s">Dashboard layout, heading and section links</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt" style="text-align:left"><span class="n">Child route · profile</span><span class="s">Rendered inside the parent</span></div>
+            <div class="fnode alt2" style="text-align:left;margin-top:6px"><span class="n">Child route · balance</span><span class="s">Rendered inside the parent</span></div>
+          </div>
+          <div class="callout" style="margin-top:10px">The parent component provides the shared layout. The child component fills the inner area.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">14 / 55</span></div>
+  </div>
+</section>
+
+<!-- 15 NESTED ROUTES CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Nested routes</span><h2>Dashboard with nested routes</h2><p class="subtitle">Notice how the child paths sit inside the parent <code class="inline">&lt;Route&gt;</code>.</p></div>
+        <span class="num">01 · CODE</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { Routes, Route, Outlet, Link } from "react-router";
+
+function Dashboard() {
+  return (
+    &lt;&gt;
+      &lt;h2&gt;ABC Bank Dashboard&lt;/h2&gt;
+
+      &lt;Link to="profile"&gt;Profile&lt;/Link&gt; |
+      &lt;Link to="balance"&gt;Balance&lt;/Link&gt;
+
+      &lt;Outlet /&gt;
+    &lt;/&gt;
+  );
+}
+
+function Profile() {
+  return &lt;h3&gt;Customer Profile&lt;/h3&gt;;
+}
+
+function Balance() {
+  return &lt;h3&gt;Account Balance: ₹50,000&lt;/h3&gt;;
+}
+
+function App() {
+  return (
+    &lt;Routes&gt;
+      &lt;Route path="/dashboard" element={&lt;Dashboard /&gt;}&gt;
+        &lt;Route path="profile" element={&lt;Profile /&gt;} /&gt;
+        &lt;Route path="balance" element={&lt;Balance /&gt;} /&gt;
+      &lt;/Route&gt;
+    &lt;/Routes&gt;
+  );
+}
+
+export default App;</pre>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">15 / 55</span></div>
+  </div>
+</section>
+
+<!-- 16 OUTLET -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Nested routes</span><h2>What is Outlet?</h2><p class="subtitle">The placeholder where the matching child route appears.</p></div>
+        <span class="num">01 · OUTLET</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">Outlet displays the matching child route inside the parent component.</div>
+          <div class="subhead">Think of it as a window</div>
+          <div class="tap-card">The dashboard provides the frame — heading and navigation. <strong>Outlet</strong> is the window where Profile or Balance is shown.</div>
+          <div class="code-wrap" style="margin-top:10px">
+            <div class="code-head"><span class="file">Inside Dashboard</span></div>
+<pre>&lt;Link to="profile"&gt;Profile&lt;/Link&gt;
+&lt;Link to="balance"&gt;Balance&lt;/Link&gt;
+
+&lt;Outlet /&gt;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">URL and rendered result</div>
+          <table class="tbl">
+            <thead><tr><th>URL</th><th>Inside the Outlet</th></tr></thead>
+            <tbody>
+              <tr><td><code>/dashboard/profile</code></td><td><code>&lt;Profile /&gt;</code></td></tr>
+              <tr><td><code>/dashboard/balance</code></td><td><code>&lt;Balance /&gt;</code></td></tr>
+              <tr><td><code>/dashboard</code></td><td>Parent layout only</td></tr>
+            </tbody>
+          </table>
+          <div class="callout amber" style="margin-top:12px">Without <code class="inline">&lt;Outlet /&gt;</code>, the child route can match but there is no place to render it.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">16 / 55</span></div>
+  </div>
+</section>
+
+<!-- 17 ROUTE PARAMETERS CONCEPT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Dynamic URLs</span><h2>Route parameters</h2><p class="subtitle">Route parameters allow us to pass dynamic values through the URL.</p></div>
+        <span class="num">01 · PARAMS</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">ABC Bank scenario</div>
+          <div class="tap-card">Display transaction details using a transaction ID. The same component handles every transaction.</div>
+          <div class="callout" style="margin-top:10px">Example URL: <code class="inline">/transaction/101</code></div>
+          <div class="chips" style="margin-top:10px">
+            <span class="chip teal">/transaction/101</span>
+            <span class="chip teal">/transaction/102</span>
+            <span class="chip teal">/transaction/205</span>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">Read the pattern</div>
+          <div class="tree"><span class="file">/transaction/</span><span class="mark">:id</span>
+                ↑
+        dynamic segment</div>
+          <div class="flow" style="margin-top:10px">
+            <div class="fnode"><span class="n">/transaction</span><span class="s">fixed path</span></div><span class="farr">→</span>
+            <div class="fnode alt"><span class="n">:id</span><span class="s">variable value</span></div><span class="farr">→</span>
+            <div class="fnode alt2"><span class="n">useParams()</span><span class="s">read id</span></div>
+          </div>
+          <div class="callout green" style="margin-top:10px">One route definition can display details for any transaction ID.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">17 / 55</span></div>
+  </div>
+</section>
+
+<!-- 18 USE PARAMS CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Route parameters</span><h2>Read the value with useParams()</h2><p class="subtitle">The Hook returns an object containing the dynamic URL segments.</p></div>
+        <span class="num">01 · USEPARAMS</span>
+      </div>
+      <div class="two-col reveal">
+        <div class="code-wrap" style="margin-top:0">
+          <div class="code-head"><span class="file">TransactionDetails.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useParams } from "react-router";
+
+function TransactionDetails() {
+
+  const { id } = useParams();
+
+  return &lt;h2&gt;Transaction ID: {id}&lt;/h2&gt;;
+}</pre>
+        </div>
+        <div>
+          <div class="subhead">Route definition</div>
+          <div class="code-wrap" style="margin-top:0">
+            <div class="code-head"><span class="file">App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>&lt;Route
+  path="/transaction/:id"
+  element={&lt;TransactionDetails /&gt;}
+/&gt;</pre>
+          </div>
+          <div class="callout" style="margin-top:10px">The segment name in the path (<code class="inline">:id</code>) becomes the property name returned by <code class="inline">useParams()</code>.</div>
+        </div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:12px">Always treat URL values as strings. If you need a number, convert them explicitly.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">18 / 55</span></div>
+  </div>
+</section>
+
+<!-- 19 PARAMS OBSERVE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Observe</span><h2>One component, many transaction IDs</h2><p class="subtitle">Change the URL and the rendered value changes.</p></div>
+        <span class="num">01 · RESULT</span>
+      </div>
+      <div class="grid g2 reveal">
+        <div class="card"><span class="chip teal">/transaction/101</span><h3 style="margin-top:10px">Transaction ID: 101</h3><p>The <code class="inline">id</code> parameter is the string <code class="inline">"101"</code>.</p></div>
+        <div class="card"><span class="chip teal">/transaction/102</span><h3 style="margin-top:10px">Transaction ID: 102</h3><p>The same component renders again with a different value.</p></div>
+      </div>
+      <ul class="bullets reveal" style="margin-top:14px">
+        <li><code class="inline">/transaction/101</code> displays <strong>Transaction ID: 101</strong>.</li>
+        <li><code class="inline">/transaction/102</code> displays <strong>Transaction ID: 102</strong>.</li>
+        <li><code class="inline">useParams()</code> reads the dynamic URL value.</li>
+      </ul>
+      <div class="callout green reveal" style="margin-top:10px">In a real bank application, the ID would then be used to request that transaction from the backend API.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">19 / 55</span></div>
+  </div>
+</section>
+
+<!-- 20 PROGRAMMATIC NAVIGATION -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Navigation in code</span><h2>Programmatic navigation</h2><p class="subtitle">Sometimes we navigate after an action instead of waiting for a link click.</p></div>
+        <span class="num">01 · USENAVIGATE</span>
+      </div>
+      <div class="callout reveal">Programmatic navigation means moving the user to another page from JavaScript, using the <code class="inline">useNavigate()</code> Hook.</div>
+      <div class="two-col reveal" style="margin-top:12px">
+        <div>
+          <div class="subhead">ABC Bank scenario</div>
+          <div class="tap-card">After a successful login, automatically navigate the customer to the dashboard — no extra click required.</div>
+          <div class="flow" style="margin-top:10px">
+            <div class="fnode"><span class="n">Login clicked</span><span class="s">action</span></div><span class="farr">→</span>
+            <div class="fnode alt"><span class="n">API confirms</span><span class="s">success</span></div><span class="farr">→</span>
+            <div class="fnode green"><span class="n">/dashboard</span><span class="s">navigate()</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">When is it useful?</div>
+          <ul class="bullets">
+            <li>After login or logout.</li>
+            <li>After submitting a form.</li>
+            <li>After a payment or transfer completes.</li>
+            <li>When a protected page should send the user away.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">20 / 55</span></div>
+  </div>
+</section>
+
+<!-- 21 LOGIN USE NAVIGATE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Programmatic navigation</span><h2>Login and navigate to the dashboard</h2><p class="subtitle">Call <code class="inline">navigate()</code> when the action succeeds.</p></div>
+        <span class="num">01 · CODE</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">Login.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useNavigate } from "react-router";
+
+function Login() {
+
+  const navigate = useNavigate();
+
+  function handleLogin() {
+    navigate("/dashboard");
+  }
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;ABC Bank Login&lt;/h2&gt;
+
+      &lt;button onClick={handleLogin}&gt;
+        Login
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+      </div>
+      <div class="callout amber reveal" style="margin-top:10px">In a real application, navigation should happen only after the backend confirms successful authentication.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">21 / 55</span></div>
+  </div>
+</section>
+
+<!-- 22 NAVIGATE OBSERVE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Observe</span><h2>What happens when Login is clicked?</h2><p class="subtitle">The application moves to <code class="inline">/dashboard</code> automatically.</p></div>
+        <span class="num">01 · RESULT</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card"><div class="ico">1</div><h3>Button clicked</h3><p><code class="inline">handleLogin()</code> runs when the user clicks Login.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">2</div><h3>navigate() called</h3><p><code class="inline">navigate("/dashboard")</code> changes the current URL.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">3</div><h3>Dashboard renders</h3><p>The route matches and the dashboard component appears.</p></div>
+      </div>
+      <div class="callout coral reveal" style="margin-top:14px"><strong>Real-world note:</strong> never navigate to a protected dashboard before the server confirms authentication. If login fails, show an error and keep the customer on the login page.</div>
+      <div class="callout reveal" style="margin-top:10px">The same Hook can also go back, go forward, or replace the current history entry.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">22 / 55</span></div>
+  </div>
+</section>
+
+<!-- 23 REDIRECT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Redirecting</span><h2>Send an old URL to a new page</h2><p class="subtitle">Redirecting means automatically sending a user from one URL to another.</p></div>
+        <span class="num">01 · NAVIGATE</span>
+      </div>
+      <div class="callout reveal">ABC Bank scenario: if the user opens an old URL such as <code class="inline">/old-dashboard</code>, redirect them to <code class="inline">/dashboard</code>.</div>
+      <div class="code-wrap tight reveal" style="margin-top:10px">
+        <div class="code-head"><span class="file">App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { Navigate } from "react-router";
+
+function App() {
+  return (
+    &lt;Routes&gt;
+      &lt;Route
+        path="/old-dashboard"
+        element={&lt;Navigate to="/dashboard" replace /&gt;}
+      /&gt;
+
+      &lt;Route
+        path="/dashboard"
+        element={&lt;h2&gt;ABC Bank Dashboard&lt;/h2&gt;}
+      /&gt;
+    &lt;/Routes&gt;
+  );
+}</pre>
+      </div>
+      <div class="two-col reveal" style="margin-top:10px">
+        <div class="callout">The <code class="inline">Navigate</code> component performs navigation when it is rendered.</div>
+        <div class="callout amber"><code class="inline">replace</code> replaces the current history entry instead of adding another one, so the Back button does not return to the old URL.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">23 / 55</span></div>
+  </div>
+</section>
+
+<!-- 24 404 -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Missing pages</span><h2>Handling 404 pages</h2><p class="subtitle">A 404 page is displayed when a URL does not match any defined route.</p></div>
+        <span class="num">01 · NOT FOUND</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout coral">ABC Bank scenario: a customer opens <code class="inline">/unknown-page</code>. We should display a friendly <strong>Page Not Found</strong> message with a way back home.</div>
+          <div class="code-wrap" style="margin-top:10px">
+            <div class="code-head"><span class="file">App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { Routes, Route, Link } from "react-router";
+
+function NotFound() {
+  return (
+    &lt;&gt;
+      &lt;h2&gt;404 - Page Not Found&lt;/h2&gt;
+      &lt;Link to="/"&gt;Go to Home&lt;/Link&gt;
+    &lt;/&gt;
+  );
+}
+
+function App() {
+  return (
+    &lt;Routes&gt;
+      &lt;Route path="/" element={&lt;h2&gt;ABC Bank Home&lt;/h2&gt;} /&gt;
+
+      &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
+    &lt;/Routes&gt;
+  );
+}</pre>
+          </div>
+        </div>
+        <div>
+          <div class="browser" style="margin-top:4px">
+            <div class="browser-bar"><div class="lights"><i></i><i></i><i></i></div><div class="urlbar">https://abcbank.example<b>/unknown-page</b></div></div>
+            <div class="demo-view" style="min-height:210px">
+              <span class="demo-route-tag" style="background:var(--coral-l);border-color:#f0c9bd;color:#9b4327">No matching route</span>
+              <h3>404 - Page Not Found</h3>
+              <p>The address you opened does not exist. Use the link below to return to the bank home page.</p>
+              <span class="chip teal" style="margin-top:12px">← Go to Home</span>
+            </div>
+          </div>
+          <div class="callout amber" style="margin-top:12px">The wildcard path <code class="inline">*</code> matches any URL that was not handled by the routes above it.</div>
+          <div class="callout" style="margin-top:8px">What should students observe? Any URL that does not match the defined routes displays the 404 component.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">24 / 55</span></div>
+  </div>
+</section>
+
+<!-- 25 ROUTER RECAP -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Module recap</span><h2>React Router API cheat sheet</h2><p class="subtitle">The pieces you will use most often.</p></div>
+        <span class="num">01 · RECAP</span>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>API</th><th>Purpose</th><th>Used in</th></tr></thead>
+        <tbody>
+          <tr><td><code>BrowserRouter</code></td><td>Enables browser-based routing for the application.</td><td><code>main.jsx</code></td></tr>
+          <tr><td><code>Routes</code> + <code>Route</code></td><td>Match a URL path with the component to render.</td><td><code>App.jsx</code></td></tr>
+          <tr><td><code>Link</code></td><td>Navigate internally without a full page reload.</td><td>Navigation menus</td></tr>
+          <tr><td><code>Outlet</code></td><td>Render the matching child route inside a parent layout.</td><td>Nested routes</td></tr>
+          <tr><td><code>useParams</code></td><td>Read dynamic URL segments such as <code>:id</code>.</td><td><code>/transaction/:id</code></td></tr>
+          <tr><td><code>useNavigate</code></td><td>Navigate from code after an action.</td><td>Login, forms</td></tr>
+          <tr><td><code>Navigate</code></td><td>Redirect when the component renders; <code>replace</code> avoids an extra history entry.</td><td>Old URLs</td></tr>
+        </tbody>
+      </table>
+      <div class="callout green reveal" style="margin-top:12px">React Router keeps the URL, the visible UI and browser history in sync — without reloading the website.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">25 / 55</span></div>
+  </div>
+</section>
+
+<!-- 26 DIVIDER MODULE 2 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">02</span>
+      <div class="kicker">Module 02</div>
+      <h2>Using the Fetch API and Axios</h2>
+      <p class="subtitle">React applications commonly communicate with backend APIs to retrieve and submit data.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">26 / 55</span></div>
+  </div>
+</section>
+
+<!-- 27 FETCH INTRO -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Built into the browser</span><h2>What is the Fetch API?</h2><p class="subtitle">A built-in JavaScript feature for sending HTTP requests and receiving responses.</p></div>
+        <span class="num">02 · FETCH</span>
+      </div>
+      <div class="callout reveal">The Fetch API is a built-in JavaScript feature used to send HTTP requests and receive responses from a server. <strong>No additional package installation is required.</strong></div>
+      <div class="two-col reveal" style="margin-top:14px">
+        <div>
+          <div class="subhead">ABC Bank scenario</div>
+          <div class="tap-card">The dashboard needs to retrieve customer details and submit new customer information to the bank's server.</div>
+          <div class="chips" style="margin-top:10px">
+            <span class="chip teal">GET · retrieve data</span>
+            <span class="chip amber">POST · send new data</span>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">Request lifecycle</div>
+          <div class="flow" style="flex-direction:column;align-items:stretch">
+            <div class="fnode" style="text-align:left"><span class="n">Component</span><span class="s">calls fetch(url)</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt" style="text-align:left"><span class="n">Server</span><span class="s">receives the HTTP request</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt2" style="text-align:left"><span class="n">JSON response</span><span class="s">converted with response.json()</span></div>
+          </div>
+          <div class="callout green" style="margin-top:9px">The received data is usually stored in state, which causes React to render the updated UI.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">27 / 55</span></div>
+  </div>
+</section>
+
+<!-- 28 FETCH GET CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> GET request</span><h2>Retrieve customer details</h2><p class="subtitle">A GET request retrieves data from the server.</p></div>
+        <span class="num">02 · GET</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">Customers.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useEffect, useState } from "react";
+
+function Customers() {
+
+  const [customers, setCustomers] = useState([]);
+
+  useEffect(() =&gt; {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then(response =&gt; response.json())
+      .then(data =&gt; setCustomers(data));
+  }, []);
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Customer List&lt;/h2&gt;
+
+      {customers.map(customer =&gt; (
+        &lt;p key={customer.id}&gt;{customer.name}&lt;/p&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}
+
+export default Customers;</pre>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">28 / 55</span></div>
+  </div>
+</section>
+
+<!-- 29 FETCH GET POINTS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Understand the code</span><h2>Important points — GET</h2><p class="subtitle">Four lines do most of the work.</p></div>
+        <span class="num">02 · EXPLAINED</span>
+      </div>
+      <div class="grid g2 reveal">
+        <div class="card"><div class="ico">01</div><h3>fetch() sends the GET request</h3><p>The default method is GET when no options are supplied.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>response.json() converts the response</h3><p>It parses the response body into JavaScript data.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>setCustomers(data) stores the data</h3><p>The received array is saved in component state.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">04</div><h3>useEffect(..., []) runs on mount</h3><p>The request is sent once when the component first appears.</p></div>
+      </div>
+      <div class="callout reveal" style="margin-top:14px">The empty dependency array <code class="inline">[]</code> is what makes this an initial-load request rather than a request after every render.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">29 / 55</span></div>
+  </div>
+</section>
+
+<!-- 30 FETCH POST CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> POST request</span><h2>Register a new customer</h2><p class="subtitle">A POST request sends new data to the server.</p></div>
+        <span class="num">02 · POST</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">AddCustomer.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>function AddCustomer() {
+
+  async function handleSubmit() {
+
+    const response = await fetch(
+      "https://jsonplaceholder.typicode.com/users",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: "Rahul",
+          email: "rahul@gmail.com"
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    console.log(data);
+  }
+
+  return (
+    &lt;button onClick={handleSubmit}&gt;
+      Add Customer
+    &lt;/button&gt;
+  );
+}
+
+export default AddCustomer;</pre>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">30 / 55</span></div>
+  </div>
+</section>
+
+<!-- 31 FETCH POST POINTS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Understand the code</span><h2>Important points — POST</h2><p class="subtitle">The request options describe what we are sending.</p></div>
+        <span class="num">02 · EXPLAINED</span>
+      </div>
+      <div class="grid g2 reveal">
+        <div class="card"><div class="ico">01</div><h3>method: "POST"</h3><p>Specifies the request type — we are creating data.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>headers</h3><p><code class="inline">Content-Type: application/json</code> tells the server the data format.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>JSON.stringify()</h3><p>Converts the JavaScript object into a JSON string for the request body.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">04</div><h3>await</h3><p>Waits for the server response before continuing.</p></div>
+      </div>
+      <div class="callout coral reveal" style="margin-top:12px"><strong>Important:</strong> The JSONPlaceholder API is a testing service. It simulates creating a record; it does not save a real bank customer.</div>
+      <div class="callout reveal" style="margin-top:8px">In production, the server would validate the data, save it to a database and return the created record with a real ID.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">31 / 55</span></div>
+  </div>
+</section>
+
+<!-- 32 LOADING ERROR WHY -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> User experience</span><h2>Why handle loading and error states?</h2><p class="subtitle">A network request is not instant and it is not guaranteed to succeed.</p></div>
+        <span class="num">02 · STATES</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">⏳</div><h3>The response may take time</h3><p>The server could need a second or more. Show that work is in progress.</p></div>
+        <div class="card"><div class="ico" style="background:var(--coral-l);color:var(--coral)">⚡</div><h3>The connection may fail</h3><p>The customer may be offline or the network may drop.</p></div>
+        <div class="card"><div class="ico" style="background:var(--red-l);color:var(--red)">!</div><h3>The server may return an error</h3><p>The API may respond with a 404, 500 or another failure status.</p></div>
+      </div>
+      <div class="callout reveal" style="margin-top:14px">We should show the user what is happening instead of displaying a blank screen.</div>
+      <div class="vs reveal" style="margin-top:12px">
+        <div class="panel bad"><span class="tag">Without states</span><div class="txt">Blank screen → customer has no idea what is happening</div></div>
+        <div class="arrow-mid">→</div>
+        <div class="panel good"><span class="tag">With states</span><div class="txt">Loading… → customer list, or a clear error message</div></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">32 / 55</span></div>
+  </div>
+</section>
+
+<!-- 33 LOADING ERROR CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Loading + error</span><h2>Showing every state clearly</h2><p class="subtitle">Loading, error and success are all explicit.</p></div>
+        <span class="num">02 · CODE</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">Customers.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useEffect, useState } from "react";
+
+function Customers() {
+
+  const [customers, setCustomers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() =&gt; {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then(response =&gt; {
+        if (!response.ok) {
+          throw new Error("Failed to fetch customers");
+        }
+
+        return response.json();
+      })
+      .then(data =&gt; setCustomers(data))
+      .catch(error =&gt; setError(error.message))
+      .finally(() =&gt; setLoading(false));
+  }, []);
+
+  if (loading) return &lt;p&gt;Loading customers...&lt;/p&gt;;
+
+  if (error) return &lt;p&gt;Error: {error}&lt;/p&gt;;
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Customer List&lt;/h2&gt;
+
+      {customers.map(customer =&gt; (
+        &lt;p key={customer.id}&gt;{customer.name}&lt;/p&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}
+
+export default Customers;</pre>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">33 / 55</span></div>
+  </div>
+</section>
+
+<!-- 34 OBSERVE + FETCH DEMO -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Observe</span><h2>Loading, success and error</h2><p class="subtitle">Try each state in the simulation.</p></div>
+        <span class="num">02 · DEMO</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <ul class="bullets">
+            <li>Initially, <strong>Loading customers...</strong> appears.</li>
+            <li>After the API responds, customer names appear.</li>
+            <li>If the request fails, an error message appears.</li>
+          </ul>
+          <div class="callout amber" style="margin-top:10px"><strong>Important:</strong> <code class="inline">fetch()</code> does not automatically reject for HTTP errors such as 404 or 500. That is why we check <code class="inline">response.ok</code>.</div>
+          <div class="callout green" style="margin-top:8px"><code class="inline">.finally()</code> runs whether the request succeeds or fails, making it a good place to stop the loading state.</div>
+        </div>
+        <div class="fetch-demo">
+          <div class="demo-actions">
+            <button class="demo-btn primary" id="fetchLoad" type="button">Load customers</button>
+            <button class="demo-btn danger" id="fetchFail" type="button">Simulate error</button>
+            <button class="demo-btn" id="fetchReset" type="button">Reset</button>
+          </div>
+          <div class="demo-output" id="fetchOutput">
+            <div class="state-line"><span class="pip"></span> Ready</div>
+            <p style="margin:0">Click <strong>Load customers</strong> to see the request lifecycle, or simulate a network failure.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">34 / 55</span></div>
+  </div>
+</section>
+
+<!-- 35 AXIOS INTRO -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> External library</span><h2>What is Axios?</h2><p class="subtitle">A convenient HTTP client with automatic JSON handling.</p></div>
+        <span class="num">02 · AXIOS</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">Axios is an external JavaScript library used to make HTTP requests. It provides a convenient way to work with APIs and automatically parses JSON responses.</div>
+          <div class="subhead">Step 1 · Install Axios</div>
+          <div class="code-wrap" style="margin-top:0">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>npm install axios</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">What Axios gives you</div>
+          <ul class="bullets">
+            <li>Parsed response data at <code class="inline">response.data</code>.</li>
+            <li>Automatic JSON conversion for request bodies.</li>
+            <li>Rejects non-2xx HTTP responses by default.</li>
+            <li>Convenient features such as interceptors and shared configuration.</li>
+          </ul>
+          <div class="callout green" style="margin-top:10px">You still need to handle loading and error states in your own components.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">35 / 55</span></div>
+  </div>
+</section>
+
+<!-- 36 AXIOS GET -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Axios GET</span><h2>Retrieve customers with Axios</h2><p class="subtitle">Compare this with the Fetch version.</p></div>
+        <span class="num">02 · GET</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">Customers.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import axios from "axios";
+import { useEffect, useState } from "react";
+
+function Customers() {
+
+  const [customers, setCustomers] = useState([]);
+
+  useEffect(() =&gt; {
+    axios.get("https://jsonplaceholder.typicode.com/users")
+      .then(response =&gt; setCustomers(response.data));
+  }, []);
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Customer List&lt;/h2&gt;
+
+      {customers.map(customer =&gt; (
+        &lt;p key={customer.id}&gt;{customer.name}&lt;/p&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}
+
+export default Customers;</pre>
+      </div>
+      <div class="vs reveal" style="margin-top:10px">
+        <div class="panel bad"><span class="tag">Fetch</span><div class="txt">response.json() is needed to parse JSON.</div></div>
+        <div class="arrow-mid">→</div>
+        <div class="panel good"><span class="tag">Axios</span><div class="txt">Parsed response data is available in response.data.</div></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">36 / 55</span></div>
+  </div>
+</section>
+
+<!-- 37 AXIOS POST -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Axios POST</span><h2>Send a new customer with Axios</h2><p class="subtitle">Axios automatically converts the JavaScript object into JSON.</p></div>
+        <span class="num">02 · POST</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">AddCustomer.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import axios from "axios";
+
+function AddCustomer() {
+
+  async function handleSubmit() {
+
+    const response = await axios.post(
+      "https://jsonplaceholder.typicode.com/users",
+      {
+        name: "Rahul",
+        email: "rahul@gmail.com"
+      }
+    );
+
+    console.log(response.data);
+  }
+
+  return (
+    &lt;button onClick={handleSubmit}&gt;
+      Add Customer
+    &lt;/button&gt;
+  );
+}
+
+export default AddCustomer;</pre>
+      </div>
+      <div class="callout reveal" style="margin-top:10px">Axios automatically converts the JavaScript object into JSON for this request.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">37 / 55</span></div>
+  </div>
+</section>
+
+<!-- 38 FETCH VS AXIOS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Comparison</span><h2>Fetch vs. Axios</h2><p class="subtitle">Both can call APIs. The right choice depends on the project.</p></div>
+        <span class="num">02 · CHOOSE</span>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>Fetch API</th><th>Axios</th></tr></thead>
+        <tbody>
+          <tr><td>Built into JavaScript</td><td>External library</td></tr>
+          <tr><td>No installation required</td><td>Install using <code>npm install axios</code></td></tr>
+          <tr><td>Uses <code>response.json()</code></td><td>Uses <code>response.data</code></td></tr>
+          <tr><td>Check <code>response.ok</code> manually</td><td>Rejects non-2xx HTTP responses</td></tr>
+          <tr><td>Supports requests and responses</td><td>Supports requests and responses</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col reveal" style="margin-top:14px">
+        <div class="callout green"><strong>Which one should students use?</strong><br>Both are valid. Fetch is sufficient for many applications.</div>
+        <div class="callout amber">Axios is useful when you want features such as <strong>interceptors</strong>, shared configuration and convenient request handling.</div>
+      </div>
+      <div class="callout reveal" style="margin-top:10px">Learn Fetch first — it is built in and helps you understand what Axios is simplifying.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">38 / 55</span></div>
+  </div>
+</section>
+
+<!-- 39 DIVIDER MODULE 3 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">03</span>
+      <div class="kicker">Module 03</div>
+      <h2>Introduction to React Hooks</h2>
+      <p class="subtitle">State, effects and reusable logic — all inside function components.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">39 / 55</span></div>
+  </div>
+</section>
+
+<!-- 40 WHAT ARE HOOKS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Definition</span><h2>What are React Hooks?</h2><p class="subtitle">Special React functions that add React features to function components.</p></div>
+        <span class="num">03 · HOOKS</span>
+      </div>
+      <div class="callout reveal">Hooks are special React functions that allow functional components to use React features such as <strong>state</strong>, <strong>effects</strong> and <strong>context</strong>.</div>
+      <div class="two-col reveal" style="margin-top:12px">
+        <div>
+          <div class="subhead">Before Hooks</div>
+          <div class="tap-card">Developers often used <strong>class components</strong> to manage state and lifecycle methods.</div>
+          <div class="callout amber" style="margin-top:9px">Existing class components are still supported. Hooks are simply the modern way to build new components.</div>
+        </div>
+        <div>
+          <div class="subhead">Now</div>
+          <div class="tap-card">We can use <strong>functional components with Hooks</strong> — no class, no constructor and no <code class="inline">this</code> binding.</div>
+        </div>
+      </div>
+      <div class="subhead reveal">Important Hooks</div>
+      <table class="tbl reveal">
+        <thead><tr><th>Hook</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>useState</code></td><td>Manage component state</td></tr>
+          <tr><td><code>useEffect</code></td><td>Synchronize with external systems</td></tr>
+          <tr><td><code>useContext</code></td><td>Access Context values</td></tr>
+          <tr><td><code>useRef</code></td><td>Access DOM elements or store mutable values</td></tr>
+          <tr><td>Custom Hooks</td><td>Reuse stateful logic</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">40 / 55</span></div>
+  </div>
+</section>
+
+<!-- 41 RULES OF HOOKS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Rules</span><h2>The Rules of Hooks</h2><p class="subtitle">These rules keep Hook order predictable between renders.</p></div>
+        <span class="num">03 · RULES</span>
+      </div>
+      <div class="step-grid reveal">
+        <div class="step-card tap-card"><span class="step-n">1</span><span><strong>Call Hooks at the top level</strong><br>Use them at the top level of a function component or custom Hook.</span></div>
+        <div class="step-card tap-card"><span class="step-n">2</span><span><strong>Never call Hooks conditionally</strong><br>Do not call Hooks inside loops, conditions or nested functions.</span></div>
+        <div class="step-card tap-card"><span class="step-n">3</span><span><strong>Start custom Hooks with "use"</strong><br>For example: <code class="inline">useFetch</code>, <code class="inline">useBalance</code>.</span></div>
+      </div>
+      <div class="vs reveal" style="margin-top:14px">
+        <div class="panel bad"><span class="tag">Wrong</span><div class="txt">if (loggedIn) {
+  const [user, setUser] = useState(null);
+}</div><div class="note">A Hook inside a condition breaks the order Hooks are called in.</div></div>
+        <div class="arrow-mid">→</div>
+        <div class="panel good"><span class="tag">Right</span><div class="txt">const [user, setUser] = useState(null);
+
+if (!loggedIn) return &lt;Login /&gt;;</div><div class="note">Call the Hook first, then decide what to render.</div></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">41 / 55</span></div>
+  </div>
+</section>
+
+<!-- 42 USESTATE CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> State in a function component</span><h2>Using useState</h2><p class="subtitle">Store and update data inside a functional component.</p></div>
+        <span class="num">03 · USESTATE</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">AccountBalance.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useState } from "react";
+
+function AccountBalance() {
+
+  const [balance, setBalance] = useState(5000);
+
+  function depositMoney() {
+    setBalance(previous =&gt; previous + 1000);
+  }
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Balance: ₹{balance}&lt;/h2&gt;
+
+      &lt;button onClick={depositMoney}&gt;
+        Deposit ₹1,000
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default AccountBalance;</pre>
+      </div>
+      <div class="callout reveal" style="margin-top:10px"><code class="inline">useState(5000)</code> returns the current value and a setter. Calling the setter updates the state and triggers a re-render.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">42 / 55</span></div>
+  </div>
+</section>
+
+<!-- 43 USESTATE OBSERVE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Observe</span><h2>What should students observe?</h2><p class="subtitle">State drives the displayed balance.</p></div>
+        <span class="num">03 · RESULT</span>
+      </div>
+      <div class="two-col reveal">
+        <div class="sim-card">
+          <span class="sim-label">Account balance</span>
+          <div class="sim-balance">₹5,000</div>
+          <div class="flow" style="justify-content:flex-start;margin:10px 0 0">
+            <div class="fnode"><span class="n">₹5,000</span><span class="s">initial state</span></div><span class="farr">→</span>
+            <div class="fnode alt"><span class="n">₹6,000</span><span class="s">after deposit</span></div>
+          </div>
+          <div style="margin-top:10px" class="chip teal">setBalance(previous =&gt; previous + 1000)</div>
+        </div>
+        <div>
+          <ul class="bullets">
+            <li>Initial balance is <strong>₹5,000</strong>.</li>
+            <li>Clicking <strong>Deposit</strong> increases the balance to <strong>₹6,000</strong>.</li>
+            <li>React automatically updates the displayed value.</li>
+            <li>The setter function updates state and triggers a re-render.</li>
+          </ul>
+          <div class="callout green" style="margin-top:10px">The updater form <code class="inline">previous =&gt; previous + 1000</code> is safe when the next value depends on the previous one.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">43 / 55</span></div>
+  </div>
+</section>
+
+<!-- 44 USEEFFECT CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Synchronization</span><h2>Using useEffect</h2><p class="subtitle">Retrieve customer information when the dashboard opens.</p></div>
+        <span class="num">03 · USEEFFECT</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">CustomerDashboard.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useEffect, useState } from "react";
+
+function CustomerDashboard() {
+
+  const [customer, setCustomer] = useState(null);
+
+  useEffect(() =&gt; {
+    fetch("https://jsonplaceholder.typicode.com/users/1")
+      .then(response =&gt; response.json())
+      .then(data =&gt; setCustomer(data));
+  }, []);
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Customer Dashboard&lt;/h2&gt;
+
+      {customer ? (
+        &lt;p&gt;Welcome, {customer.name}&lt;/p&gt;
+      ) : (
+        &lt;p&gt;Loading customer details...&lt;/p&gt;
+      )}
+    &lt;/div&gt;
+  );
+}
+
+export default CustomerDashboard;</pre>
+      </div>
+      <div class="callout reveal" style="margin-top:10px"><code class="inline">useEffect</code> allows a component to synchronize with external systems, such as APIs, timers, subscriptions and browser events.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">44 / 55</span></div>
+  </div>
+</section>
+
+<!-- 45 DEPENDENCY ARRAY -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Effect control</span><h2>Understanding the dependency array</h2><p class="subtitle">The second argument controls when the Effect should re-run.</p></div>
+        <span class="num">03 · DEPENDENCIES</span>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>Code</th><th>Meaning</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td><code>useEffect(() =&gt; {})</code></td><td>Runs after every render</td><td>Rare; use with care</td></tr>
+          <tr><td><code>useEffect(() =&gt; {}, [])</code></td><td>Runs after the initial mount</td><td>Initial API request</td></tr>
+          <tr><td><code>useEffect(() =&gt; {}, [balance])</code></td><td>Runs when <code>balance</code> changes</td><td>React to a specific value</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col reveal" style="margin-top:14px">
+        <div class="callout amber">The dependency array is not a list of "things to watch" in a casual sense — it describes every external value the Effect reads.</div>
+        <div class="callout green">If a value is used inside the Effect and can change, it normally belongs in the dependency array.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">45 / 55</span></div>
+  </div>
+</section>
+
+<!-- 46 EFFECTS FOR SYNC + CLEANUP -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Good practice</span><h2>Effects synchronize — cleanup stops what they start</h2><p class="subtitle">Do not use an Effect for every calculation.</p></div>
+        <span class="num">03 · CLEANUP</span>
+      </div>
+      <div class="callout coral reveal"><strong>Important:</strong> Effects are for synchronization with external systems. Do not use <code class="inline">useEffect</code> for every calculation or simple state update.</div>
+      <div class="two-col reveal" style="margin-top:12px">
+        <div>
+          <div class="subhead">Calculate during rendering instead</div>
+          <div class="tap-card">If a total can be calculated directly from existing state, calculate it while rendering — do not store another state variable and update it through an Effect.</div>
+          <div class="code-wrap" style="margin-top:9px">
+            <div class="code-head"><span class="file">Better</span></div>
+<pre>const total = transactions.reduce(
+  (sum, txn) =&gt; sum + txn.amount,
+  0
+);</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">Cleanup example: stop a timer</div>
+          <div class="code-wrap" style="margin-top:0">
+            <div class="code-head"><span class="file">TransactionMonitor.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>useEffect(() =&gt; {
+
+  const timer = setInterval(() =&gt; {
+    console.log("Checking bank updates...");
+  }, 5000);
+
+  return () =&gt; clearInterval(timer);
+
+}, []);</pre>
+          </div>
+          <div class="callout green" style="margin-top:9px">The cleanup function prevents the timer from continuing after the component is removed.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">46 / 55</span></div>
+  </div>
+</section>
+
+<!-- 47 DIVIDER MODULE 4 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">04</span>
+      <div class="kicker">Module 04</div>
+      <h2>Custom Hooks for Data Fetching</h2>
+      <p class="subtitle">Write the fetching logic once and reuse it across every customer page.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">47 / 55</span></div>
+  </div>
+</section>
+
+<!-- 48 CUSTOM HOOK CONCEPT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Reuse logic</span><h2>What is a Custom Hook?</h2><p class="subtitle">A JavaScript function that starts with <code class="inline">use</code> and reuses React logic.</p></div>
+        <span class="num">04 · CUSTOM HOOK</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">A Custom Hook is a JavaScript function that starts with <strong>use</strong> and allows us to reuse React logic across multiple components.</div>
+          <div class="subhead">ABC Bank scenario</div>
+          <div class="tap-card">Several pages need to retrieve customer data. Instead of writing the same API-fetching code in every component, we create one Custom Hook.</div>
+          <div class="chips" style="margin-top:10px">
+            <span class="chip teal">Customer Dashboard</span>
+            <span class="chip teal">Customer Profile</span>
+            <span class="chip teal">Customer Details</span>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">Without a Custom Hook</div>
+          <div class="panel bad" style="margin-bottom:8px"><span class="tag">Repeated everywhere</span><div class="txt">useState + useEffect + fetch + loading + error</div></div>
+          <div class="subhead">With a Custom Hook</div>
+          <div class="panel good"><span class="tag">Written once</span><div class="txt">const { data, loading, error } = useFetch(url);</div><div class="note">Each component receives the same reliable behaviour.</div></div>
+          <div class="callout amber" style="margin-top:10px">Custom Hooks share <strong>logic</strong>, not state. Each call gets its own independent state.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">48 / 55</span></div>
+  </div>
+</section>
+
+<!-- 49 USEFETCH CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Step 1 · Create the Hook</span><h2>useFetch.js</h2><p class="subtitle">State, request, error handling, cancellation and cleanup in one place.</p></div>
+        <span class="num">04 · USEFETCH.JS</span>
+      </div>
+      <div class="code-wrap compact reveal">
+        <div class="code-head"><span class="file">useFetch.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useEffect, useState } from "react";
+
+function useFetch(url) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+
+    async function fetchData() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(url, {
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch data");
+        }
+
+        const result = await response.json();
+        setData(result);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(err.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchData();
+    return () =&gt; controller.abort();
+  }, [url]);
+
+  return { data, loading, error };
+}
+
+export default useFetch;</pre>
+      </div>
+      <div class="callout reveal" style="margin-top:8px">The Hook accepts a URL and returns exactly the three values every data-driven screen needs: <strong>data</strong>, <strong>loading</strong> and <strong>error</strong>.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">49 / 55</span></div>
+  </div>
+</section>
+
+<!-- 50 USE USEFETCH -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Step 2 · Use the Hook</span><h2>CustomerDashboard.jsx</h2><p class="subtitle">The component becomes short and focused on the UI.</p></div>
+        <span class="num">04 · COMPONENT</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">CustomerDashboard.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import useFetch from "./useFetch";
+
+function CustomerDashboard() {
+
+  const { data, loading, error } = useFetch(
+    "https://jsonplaceholder.typicode.com/users"
+  );
+
+  if (loading) return &lt;p&gt;Loading...&lt;/p&gt;;
+
+  if (error) return &lt;p&gt;Error: {error}&lt;/p&gt;;
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;ABC Bank Customers&lt;/h2&gt;
+
+      {data.map(customer =&gt; (
+        &lt;p key={customer.id}&gt;{customer.name}&lt;/p&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}
+
+export default CustomerDashboard;</pre>
+      </div>
+      <div class="callout green reveal" style="margin-top:10px">Every customer page can now fetch and display data with the same three lines.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">50 / 55</span></div>
+  </div>
+</section>
+
+<!-- 51 WHAT IS HAPPENING -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Understand the flow</span><h2>What is happening?</h2><p class="subtitle">The component delegates fetching, but owns the presentation.</p></div>
+        <span class="num">04 · EXPLAINED</span>
+      </div>
+      <div class="step-grid reveal">
+        <div class="step-card tap-card"><span class="step-n">1</span><span><code class="inline">useFetch()</code> contains reusable API-fetching logic.</span></div>
+        <div class="step-card tap-card"><span class="step-n">2</span><span>The component passes the API URL.</span></div>
+        <div class="step-card tap-card"><span class="step-n">3</span><span>The Hook retrieves the data.</span></div>
+        <div class="step-card tap-card"><span class="step-n">4</span><span>It returns <code class="inline">data</code>, <code class="inline">loading</code> and <code class="inline">error</code>.</span></div>
+        <div class="step-card tap-card"><span class="step-n">5</span><span>The component displays the result.</span></div>
+        <div class="step-card tap-card" style="border-left-color:var(--amber);background:var(--amber-l)"><span class="step-n" style="background:#fff;color:#8a5e12">↺</span><span><code class="inline">AbortController</code> cancels the previous request when the component is removed or the URL changes.</span></div>
+      </div>
+      <div class="two-col reveal" style="margin-top:14px">
+        <div class="callout coral"><strong>AbortController</strong> prevents an outdated request from updating state after a newer one has started.</div>
+        <div class="callout green"><strong>Modern reusable approach:</strong> Custom Hooks help avoid repeating the same state and Effect logic in multiple components.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">51 / 55</span></div>
+  </div>
+</section>
+
+<!-- 52 KEY TAKEAWAYS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Summary</span><h2>Key takeaways for Day 4</h2><p class="subtitle">The complete ABC Bank data flow.</p></div>
+        <span class="num">END · RECAP</span>
+      </div>
+      <div class="grid g2 reveal">
+        <div class="card"><div class="ico">01</div><h3>React Router</h3><p>BrowserRouter enables routing; Routes and Route map URLs to components; Link navigates without a reload.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Nested routes &amp; params</h3><p>Outlet renders child routes; useParams reads dynamic values such as a transaction ID.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>Navigation APIs</h3><p>useNavigate moves the user after an action; Navigate redirects and the * path handles 404s.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">04</div><h3>Fetch &amp; Axios</h3><p>Fetch is built in; Axios is an external library. Always handle loading, errors and response.ok.</p></div>
+        <div class="card"><div class="ico" style="background:var(--coral-l);color:var(--coral)">05</div><h3>Hooks</h3><p>useState stores values; useEffect synchronizes with external systems and can clean up after itself.</p></div>
+        <div class="card"><div class="ico" style="background:var(--ink);color:#fff">06</div><h3>Custom useFetch</h3><p>Reuse fetching logic across pages and cancel outdated requests with AbortController.</p></div>
+      </div>
+      <div class="flow reveal" style="margin-top:14px">
+        <div class="fnode"><span class="n">Route</span><span class="s">/dashboard</span></div><span class="farr">→</span>
+        <div class="fnode alt"><span class="n">Component</span><span class="s">useFetch(url)</span></div><span class="farr">→</span>
+        <div class="fnode alt2"><span class="n">API</span><span class="s">GET /users</span></div><span class="farr">→</span>
+        <div class="fnode green"><span class="n">UI</span><span class="s">data · loading · error</span></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">52 / 55</span></div>
+  </div>
+</section>
+
+<!-- 53 QUIZ 1 -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Questions 1–4</span><h2>Quiz · React Router</h2><p class="subtitle">Click one option per question for instant feedback.</p></div>
+        <span class="num">QUIZ · 1/2</span>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">1</span>Which component must wrap the application to enable browser-based routing?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">BrowserRouter</div>
+          <div class="opt">Routes</div>
+          <div class="opt">Link</div>
+          <div class="opt">Outlet</div>
+        </div>
+        <div class="expl">Correct. BrowserRouter enables browser-based routing and provides routing context to the components inside it.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">2</span>Which component displays the matching child route inside a parent route?</div>
+        <div class="opts">
+          <div class="opt">Navigate</div>
+          <div class="opt" data-correct="true">Outlet</div>
+          <div class="opt">Route</div>
+          <div class="opt">BrowserRouter</div>
+        </div>
+        <div class="expl">Correct. The parent renders the shared layout and &lt;Outlet /&gt; marks where the child route appears.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">3</span>Which hook reads the dynamic <code>:id</code> value from a URL such as <code>/transaction/101</code>?</div>
+        <div class="opts">
+          <div class="opt">useState</div>
+          <div class="opt">useNavigate</div>
+          <div class="opt" data-correct="true">useParams</div>
+          <div class="opt">useEffect</div>
+        </div>
+        <div class="expl">Correct. const { id } = useParams(); returns the dynamic segment as a string.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">4</span>Which hook sends the customer to another page after a successful login?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">useNavigate</div>
+          <div class="opt">useParams</div>
+          <div class="opt">useFetch</div>
+          <div class="opt">useContext</div>
+        </div>
+        <div class="expl">Correct. const navigate = useNavigate(); then navigate("/dashboard") performs programmatic navigation.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">53 / 55</span></div>
+  </div>
+</section>
+
+<!-- 54 QUIZ 2 -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Questions 5–8</span><h2>Quiz · APIs and Hooks</h2><p class="subtitle">Final four questions — then see your result.</p></div>
+        <span class="num">QUIZ · 2/2</span>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">5</span>What must you call on a Fetch response before using the JSON data?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">response.json()</div>
+          <div class="opt">response.data</div>
+          <div class="opt">JSON.parse(response)</div>
+          <div class="opt">response.body</div>
+        </div>
+        <div class="expl">Correct. response.json() parses the response body into JavaScript data.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">6</span>Why do we check <code>response.ok</code> after a Fetch request?</div>
+        <div class="opts">
+          <div class="opt">To convert the response into JSON</div>
+          <div class="opt" data-correct="true">Because fetch() does not reject for HTTP errors such as 404 or 500</div>
+          <div class="opt">To enable CORS automatically</div>
+          <div class="opt">To cancel the previous request</div>
+        </div>
+        <div class="expl">Correct. Fetch only rejects on network failures by default, so we check response.ok ourselves.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">7</span>With Axios, where is the parsed response body available?</div>
+        <div class="opts">
+          <div class="opt">response.json</div>
+          <div class="opt" data-correct="true">response.data</div>
+          <div class="opt">response.body</div>
+          <div class="opt">response.result</div>
+        </div>
+        <div class="expl">Correct. Axios parses JSON automatically, so the data is available in response.data.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">8</span>Which dependency array makes a <code>useEffect</code> run only after the initial mount?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">[]</div>
+          <div class="opt">[url]</div>
+          <div class="opt">No second argument</div>
+          <div class="opt">[loading]</div>
+        </div>
+        <div class="expl">Correct. An empty array means the Effect does not re-run when values change.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">54 / 55</span></div>
+  </div>
+</section>
+
+<!-- 55 RESULT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Result</span><h2>Well done — Day 4 complete</h2><p class="subtitle">You can now route a React application and connect it to real API data.</p></div>
+        <span class="num">END · RESULT</span>
+      </div>
+      <div class="sim-card reveal" style="text-align:center;padding:26px">
+        <span class="sim-label">Quiz score</span>
+        <div class="sim-balance" id="finalScore" style="font-size:clamp(20px,2.6vw,30px)">Answer the quiz to see your score.</div>
+        <div class="demo-actions" style="justify-content:center;margin-top:12px">
+          <button class="demo-btn primary" id="resetQuizMain" type="button">↺ Reset quiz</button>
+        </div>
+      </div>
+      <div class="grid g3 reveal" style="margin-top:12px">
+        <div class="card"><div class="ico">01</div><h3>Practice routing</h3><p>Add <code class="inline">/accounts/:id</code> to the ABC Bank app and show account details.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Practice APIs</h3><p>Build a transaction list with loading, error and an empty state.</p></div>
+        <div class="card"><div class="ico" style="background:var(--coral-l);color:var(--coral)">03</div><h3>Reuse logic</h3><p>Extract the transaction fetch into <code class="inline">useFetch</code> and share it across pages.</p></div>
+      </div>
+      <div class="callout green reveal" style="margin-top:12px">Next: connect the router, the API data and reusable Hooks into one complete ABC Bank dashboard.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 4 · REACT ROUTER AND API INTEGRATION</span><span class="page-num">55 / 55</span></div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+
+<!-- NAVIGATION DOCK -->
+<div class="dock">
+  <button class="nav-btn" id="prev" title="Previous (←)">←</button>
+  <div class="dots" id="dots"></div>
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  <span class="dock-count" id="count">01 / 55</span>
+  <span class="quiz-score" id="quizScore">Quiz 0 / 8</span>
+  <button class="reset-btn" id="resetQuiz" title="Reset quiz answers">↺</button>
+  <button class="nav-btn" id="next" title="Next (→)">→</button>
+  <span class="hint-key"><span class="kbd">←</span> <span class="kbd">→</span> navigate</span>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const countEl = document.getElementById('count');
+  const fill = document.getElementById('progress');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const dotsWrap = document.getElementById('dots');
+
+  slides.forEach((slide, k) => {
+    const pn = slide.querySelector('.page-num');
+    if (pn) pn.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+
+    const b = document.createElement('button');
+    b.className = 'dot-btn';
+    b.title = 'Slide ' + (k + 1);
+    b.addEventListener('click', () => go(k));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dots.forEach((d, k) => d.classList.toggle('active', k === i));
+    countEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    fill.style.width = ((i + 1) / slides.length * 100) + '%';
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    const inner = slides[i].querySelector('.sheet-inner');
+    if (inner) inner.scrollTop = 0;
+    updateFinalScore();
+  }
+
+  prev.addEventListener('click', () => go(i - 1));
+  next.addEventListener('click', () => go(i + 1));
+
+  document.addEventListener('keydown', e => {
+    const tag = ((e.target && e.target.tagName) || '').toLowerCase();
+    if (['input', 'textarea', 'button', 'select'].indexOf(tag) !== -1) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(slides.length - 1); }
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.addEventListener('click', () => go(parseInt(el.dataset.goto, 10) - 1));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        go(parseInt(el.dataset.goto, 10) - 1);
+      }
+    });
+  });
+
+  window.copyCode = function (btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    if (!pre) return;
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }).catch(() => { btn.textContent = 'Select text'; });
+  };
+
+  document.querySelectorAll('.bullets li').forEach(li => {
+    li.tabIndex = 0;
+    li.setAttribute('role', 'checkbox');
+    li.setAttribute('aria-checked', 'false');
+    const toggle = () => {
+      const on = li.classList.toggle('done');
+      li.setAttribute('aria-checked', on ? 'true' : 'false');
+    };
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    });
+  });
+
+  /* ---- Router simulation ---- */
+  const demoNav = document.getElementById('demoNav');
+  if (demoNav) {
+    const routes = {
+      '/': {
+        name: 'Home',
+        title: 'Welcome to ABC Bank',
+        text: 'A simple home page. Choose another screen from the navigation above.'
+      },
+      '/dashboard': {
+        name: 'Dashboard',
+        title: 'Customer Dashboard',
+        text: 'Balance, recent transactions and account shortcuts for the signed-in customer.'
+      },
+      '/transactions': {
+        name: 'Transactions',
+        title: 'Transaction History',
+        text: 'A full list of deposits, withdrawals and transfers for the selected account.'
+      },
+      '/login': {
+        name: 'Login',
+        title: 'Customer Login',
+        text: 'Authenticate to reach the protected dashboard. In a real app this calls the backend.'
+      }
+    };
+    let changes = 0;
+    demoNav.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const path = btn.dataset.route;
+        const route = routes[path];
+        if (!route) return;
+        demoNav.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('demoUrl').textContent = path;
+        document.getElementById('demoRouteTag').textContent = 'Route ' + path + ' → <' + route.name + ' />';
+        document.getElementById('demoTitle').textContent = route.title;
+        document.getElementById('demoText').textContent = route.text;
+        changes += 1;
+        document.getElementById('demoChanges').textContent = changes;
+      });
+    });
+  }
+
+  /* ---- Fetch state simulation ---- */
+  const fetchOutput = document.getElementById('fetchOutput');
+  if (fetchOutput) {
+    const people = [
+      { name: 'Leanne Graham', email: 'leanne@abcbank.test' },
+      { name: 'Ervin Howell', email: 'ervin@abcbank.test' },
+      { name: 'Clementine Bauch', email: 'clementine@abcbank.test' }
+    ];
+    let timer = null;
+    let token = 0;
+
+    const ready = () => {
+      fetchOutput.className = 'demo-output';
+      fetchOutput.innerHTML = '<div class="state-line"><span class="pip"></span> Ready</div>' +
+        '<p style="margin:0">Click <strong>Load customers</strong> to see the request lifecycle, or simulate a network failure.</p>';
+    };
+
+    const load = () => {
+      if (timer) clearTimeout(timer);
+      const mine = ++token;
+      fetchOutput.className = 'demo-output loading';
+      fetchOutput.innerHTML = '<div class="state-line"><span class="pip"></span> Loading customers...</div>' +
+        '<p style="margin:0">GET https://jsonplaceholder.typicode.com/users</p>';
+      timer = setTimeout(() => {
+        if (mine !== token) return;
+        fetchOutput.className = 'demo-output success';
+        fetchOutput.innerHTML = '<div class="state-line"><span class="pip"></span> 200 OK · ' + people.length + ' customers</div>' +
+          people.map(p => '<div class="person"><b>' + p.name + '</b><span>' + p.email + '</span></div>').join('');
+      }, 950);
+    };
+
+    const fail = () => {
+      if (timer) clearTimeout(timer);
+      const mine = ++token;
+      fetchOutput.className = 'demo-output loading';
+      fetchOutput.innerHTML = '<div class="state-line"><span class="pip"></span> Loading customers...</div>' +
+        '<p style="margin:0">GET https://jsonplaceholder.typicode.com/users</p>';
+      timer = setTimeout(() => {
+        if (mine !== token) return;
+        fetchOutput.className = 'demo-output error';
+        fetchOutput.innerHTML = '<div class="state-line"><span class="pip"></span> Error</div>' +
+          '<p style="margin:0">Failed to fetch customers. A real app would show a retry option and keep the rest of the page usable.</p>';
+      }, 700);
+    };
+
+    document.getElementById('fetchLoad').addEventListener('click', load);
+    document.getElementById('fetchFail').addEventListener('click', fail);
+    document.getElementById('fetchReset').addEventListener('click', () => {
+      if (timer) clearTimeout(timer);
+      token += 1;
+      ready();
+    });
+    ready();
+  }
+
+  /* ---- Quiz ---- */
+  const questions = Array.from(document.querySelectorAll('.quiz-q'));
+  const scoreEl = document.getElementById('quizScore');
+  const finalEl = document.getElementById('finalScore');
+  let score = 0;
+
+  function updateScore() {
+    if (scoreEl) scoreEl.textContent = 'Quiz ' + score + ' / ' + questions.length;
+  }
+
+  function updateFinalScore() {
+    if (!finalEl) return;
+    const answered = questions.filter(q => q.dataset.answered === '1').length;
+    if (!answered) {
+      finalEl.textContent = 'Answer the quiz to see your score.';
+      finalEl.style.fontSize = 'clamp(20px,2.6vw,30px)';
+      return;
+    }
+    finalEl.style.fontSize = 'clamp(24px,3vw,36px)';
+    const suffix = answered === questions.length
+      ? (score === questions.length ? ' · Excellent work!' : score >= 6 ? ' · Good job!' : ' · Review the slides and try again.')
+      : ' (not finished yet)';
+    finalEl.textContent = score + ' / ' + questions.length + suffix;
+  }
+
+  questions.forEach(q => {
+    const opts = Array.from(q.querySelectorAll('.opt'));
+    opts.forEach(opt => {
+      opt.tabIndex = 0;
+      opt.setAttribute('role', 'button');
+      const answer = () => {
+        if (q.dataset.answered === '1') return;
+        q.dataset.answered = '1';
+        if (opt.dataset.correct === 'true') score += 1;
+        opts.forEach(o => {
+          o.classList.add('locked');
+          if (o.dataset.correct === 'true') o.classList.add('correct');
+          else if (o === opt) o.classList.add('wrong');
+          o.setAttribute('aria-disabled', 'true');
+        });
+        const expl = q.querySelector('.expl');
+        if (expl) expl.classList.add('show');
+        updateScore();
+        updateFinalScore();
+      };
+      opt.addEventListener('click', answer);
+      opt.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); answer(); }
+      });
+    });
+  });
+
+  function resetQuiz() {
+    score = 0;
+    questions.forEach(q => {
+      delete q.dataset.answered;
+      const expl = q.querySelector('.expl');
+      if (expl) expl.classList.remove('show');
+      q.querySelectorAll('.opt').forEach(o => {
+        o.classList.remove('correct', 'wrong', 'locked');
+        o.setAttribute('aria-disabled', 'false');
+      });
+    });
+    updateScore();
+    updateFinalScore();
+  }
+
+  const resetBtn = document.getElementById('resetQuiz');
+  if (resetBtn) resetBtn.addEventListener('click', resetQuiz);
+  const resetMain = document.getElementById('resetQuizMain');
+  if (resetMain) resetMain.addEventListener('click', resetQuiz);
+
+  updateScore();
+  go(0);
+})();
+</script>
+</body>
+</html>
