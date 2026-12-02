@@ -1,0 +1,16 @@
+.clock { font-size: 14px; margin: 4px 0; }
+.header button { margin-top: 6px; cursor: pointer; }
+.profile { margin: 16px 0; }
+.profile input, .enquiry input { display: block; margin: 8px 0; padding: 8px;
+width: 100%; box-sizing: border-box; }
+.course-card button { margin: 8px 8px 0 0; cursor: pointer; }
+.course-card.enrolled { border-color: #16a34a; background: #f0fdf4; }
+.details { background: #f9fafb; padding: 8px 12px; border-radius: 6px;
+margin-top: 8px; }
+.soldout { color: #dc2626; font-weight: bold; }
+.filters { display: flex; gap: 8px; margin-bottom: 12px; }
+.filters button { padding: 6px 12px; cursor: pointer; }
+.filters .active { background: #1e3a8a; color: white; }
+.enquiry { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin:
+20px 0; }
+.success { color: #16a34a; }
