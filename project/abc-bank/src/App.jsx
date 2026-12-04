@@ -1,26 +1,50 @@
-import Lab01 from "./labs/Lab01";
-import Lab02 from "./labs/Lab02";
-import Lab03 from "./labs/Lab03";
-import Lab04 from "./labs/Lab04";
-import Lab05 from "./labs/Lab05";
-import Lab06 from "./labs/Lab06";
-import Lab07 from "./labs/Lab07";
-import Lab09 from "./labs/Lab09";
-import Lab10 from "./labs/Lab10";
-import Lab11 from "./labs/lab11";
+import React from 'react'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import Home from './pages/Home'
+import Students from './pages/Students'
+import About from './pages/About'
+import StudentDetails from './pages/StudentDetails'
+import Login from './pages/Login'
+import NotFound from './pages/NotFound'
+import UserList from './pages/UserList'
+import AddStudent from './pages/AddStudent'
+import AxiosUsers from './pages/FetchUserWithAxios'
 
 export default function App() {
   return (
-    <div>
+    // This is telling the you are developing the browser-based application
+    <BrowserRouter>
+         {/*  Routes is like container of all the routes */}
+         <nav>
+             <Link to='/'>Home</Link> &nbsp;&nbsp; |&nbsp;&nbsp;
+             <Link to='/students'>Students</Link> &nbsp;&nbsp; |&nbsp;&nbsp;
+             <Link to='/about'>About</Link> &nbsp;&nbsp; |&nbsp;&nbsp;
+             <Link to='/login'>Login</Link>
 
-         {/* <Lab01/> */}
-         {/* <Lab02/> */}
-         {/* <Lab03/> */}
-         {/* <Lab04/> */}
-         {/* <Lab05/> */}
-         {/* <Lab06/> */}
-         {/* <Lab07/> */}
-         <Lab11/>
-    </div>
+         </nav>
+
+        <Routes>
+            <Route path='/' element={<Navigate to="/login" />} /> 
+           
+
+             <Route path='/student-list' element={<Navigate to="/students"/>}/>
+
+
+            <Route path='/students' element={<Students />}> 
+                 
+                    <Route path='details/:id' element={<StudentDetails/>}/>
+            </Route>
+            
+             <Route path='/login' element={<Login/>}/>
+ 
+            <Route path='/about' element={<About />} />
+            <Route path='/users' element={<UserList/>}/>
+            <Route path='/add-student' element={<AddStudent/>}/>
+            <Route path='/fetchUsers' element={<AxiosUsers/>}/>
+
+            <Route path='*' element={<NotFound/>} />
+
+        </Routes>
+    </BrowserRouter>
   )
 }

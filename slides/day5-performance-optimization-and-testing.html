@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAY 5 Performance Optimization and Testing | React Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM
+   ============================================================ */
+:root{
+  --ink:#2c353b;
+  --ink-soft:#566169;
+  --paper:#fafbfc;
+  --paper-2:#eef2f5;
+  --surface:#ffffff;
+  --stage:#222b32;
+  --stage-2:#2f3b44;
+  --teal:#0694d1;
+  --teal-d:#0574a4;
+  --teal-l:#e6f4fb;
+  --coral:#e08a3c;
+  --coral-l:#fdf0e2;
+  --amber:#e0a32e;
+  --amber-l:#fcf3dc;
+  --green:#2f8b62;
+  --green-l:#e0f1e8;
+  --red:#c0473f;
+  --red-l:#f8e3e1;
+  --blue:#3c6bb0;
+  --blue-l:#e6eefb;
+  --line:#dfe5e9;
+  --muted:#7b8791;
+  --shadow:0 24px 60px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.18);
+  --radius:18px;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk',var(--font-body);
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --font-hand:'Caveat',cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font-body);
+  background:var(--stage);
+  background-image:radial-gradient(1200px 600px at 50% -10%,#243241 0%,transparent 60%);
+  color:var(--ink);
+  overflow:hidden;
+  height:100vh;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font-family:inherit;cursor:pointer}
+
+#deck{position:relative;height:100vh;width:100vw;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:16px 18px 60px;align-items:flex-start;justify-content:center}
+.slide.active{display:flex;animation:slideIn .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+.sheet{
+  position:relative;width:min(1700px,100%);height:100%;
+  background:#fff;
+  background-image:linear-gradient(180deg,#fff 0%,var(--paper) 100%);
+  border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.6);
+}
+.sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--teal) 0%,var(--teal) 78%,var(--amber) 78%,var(--coral) 100%)}
+.sheet-inner{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:24px 38px 20px;font-size:15px;line-height:1.6;scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent}
+.sheet-inner::-webkit-scrollbar{width:8px}
+.sheet-inner::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b9c8d2,#9fb2be);border-radius:8px}
+
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);background:var(--teal-l);padding:6px 13px;border-radius:100px;margin-bottom:10px}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.15;margin:0}
+h1{font-size:clamp(40px,5.8vw,68px);letter-spacing:-.02em}
+h2{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.015em}
+h3{font-size:17px}
+h4{font-size:15px}
+.subtitle{font-size:15px;color:var(--ink-soft);margin:7px 0 0;max-width:900px;line-height:1.55}
+.lead{font-size:16px;line-height:1.7;color:var(--ink-soft)}
+p{line-height:1.6}
+strong{color:var(--ink);font-weight:700}
+code.inline{font-family:var(--font-mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--teal-d)}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:14px;flex-wrap:wrap}
+.head-row h2{position:relative;padding-bottom:9px}
+.head-row h2::after{content:"";position:absolute;left:0;bottom:0;width:46px;height:3px;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.head-row .num{font-family:var(--font-head);font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:4px 10px;background:linear-gradient(180deg,#fff,var(--paper-2))}
+
+.sheet-foot{position:relative;flex:0 0 44px;width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-top:1px solid var(--line);background:rgba(250,251,252,.94);backdrop-filter:blur(4px);font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.sheet-foot .brand{display:flex;align-items:center;gap:9px}
+.brand-logo{height:19px;width:auto;display:block;background:#fff;border-radius:4px;padding:2px 5px;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.hero-logo{display:inline-block;background:#fff;border-radius:14px;padding:14px 22px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.hero-logo img{display:block;width:205px;height:auto}
+.page-num{font-variant-numeric:tabular-nums}
+
+.dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:50;background:rgba(20,27,36,.86);border:1px solid rgba(255,255,255,.12);padding:8px 12px;border-radius:100px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nav-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:17px;display:grid;place-items:center;transition:.2s}
+.nav-btn:hover{background:var(--teal);border-color:var(--teal);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.progress-track{width:min(36vw,300px);height:5px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#8ad4f0);border-radius:100px;transition:width .35s ease}
+.dock-count{color:#cfd8e0;font-size:13px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center;font-weight:600}
+.hint-key{color:#7d8b98;font-size:12px;padding:0 4px;white-space:nowrap}
+.dots{display:flex;gap:5px;align-items:center;max-width:min(30vw,260px);overflow:hidden}
+.dot-btn{width:7px;height:7px;border-radius:50%;border:none;background:rgba(255,255,255,.25);padding:0;transition:.2s;flex:0 0 auto}
+.dot-btn:hover{background:#fff;transform:scale(1.3)}
+.dot-btn.active{background:var(--amber);width:20px;border-radius:100px}
+.kbd{font-family:var(--font-mono);font-size:10px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:#cfd8e0}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.25,1)}
+.slide.active .reveal{opacity:1;transform:none}
+.slide.active .reveal:nth-child(1){transition-delay:.05s}
+.slide.active .reveal:nth-child(2){transition-delay:.12s}
+.slide.active .reveal:nth-child(3){transition-delay:.19s}
+.slide.active .reveal:nth-child(4){transition-delay:.26s}
+.slide.active .reveal:nth-child(5){transition-delay:.33s}
+.slide.active .reveal:nth-child(6){transition-delay:.40s}
+
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:1000px){.two-col{grid-template-columns:1fr}}
+
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 1px 0 rgba(24,36,48,.03);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card.hoverable{cursor:pointer}
+.card.hoverable:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(24,36,48,.1);border-color:#c9d8d5}
+.card .ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:15px;margin-bottom:9px;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-weight:700}
+.card h3{margin-bottom:6px;font-size:17px}
+.card p{font-size:14px;color:var(--ink-soft);margin:0;line-height:1.55}
+
+.bullets{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.bullets li{position:relative;padding:5px 9px 5px 28px;font-size:14px;color:var(--ink-soft);line-height:1.55;border-radius:8px;transition:background .16s,color .16s,opacity .16s;cursor:pointer}
+.bullets li::before{content:"";position:absolute;left:9px;top:11px;width:8px;height:8px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+.bullets li:hover{background:var(--paper-2)}
+.bullets li.done{color:var(--muted);text-decoration:line-through;opacity:.72}
+.bullets li.done::before{background:var(--green);transform:rotate(45deg) scale(1.15)}
+.bullets.coral li::before{background:var(--coral)}
+.bullets.amber li::before{background:var(--amber)}
+.callout{border-left:4px solid var(--teal);background:var(--teal-l);border-radius:0 10px 10px 0;padding:12px 16px;font-size:14.5px;color:#185d7d;line-height:1.6}
+.callout.coral{border-color:var(--coral);background:var(--coral-l);color:#8c4129}
+.callout.amber{border-color:var(--amber);background:var(--amber-l);color:#7a5616}
+.callout.green{border-color:var(--green);background:var(--green-l);color:#206346}
+.section-band{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-l);border-left:4px solid var(--teal);border-radius:8px;padding:7px 12px;margin-bottom:12px;line-height:1.45}
+.subhead{font-size:13.5px;font-weight:700;color:var(--teal-d);border-left:3px solid var(--teal);padding:4px 0 4px 11px;margin:15px 0 8px;line-height:1.35}
+.mini-head{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.spacer{height:14px}
+.center{text-align:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:11px;font-weight:600;color:var(--ink-soft)}
+.chip.teal{background:var(--teal-l);border-color:#bcdfe9;color:var(--teal-d)}
+.chip.coral{background:var(--coral-l);border-color:#f0c9bd;color:#9b4327}
+.chip.amber{background:var(--amber-l);border-color:#ecd39a;color:#8a5e12}
+.chip.green{background:var(--green-l);border-color:#bfe0cf;color:var(--green)}
+/* ============================================================
+   CODE, DIAGRAMS AND CONTENT BLOCKS
+   ============================================================ */
+.code-wrap{position:relative;margin:8px 0 0;border-radius:8px}
+.code-head{display:flex;align-items:center;justify-content:space-between;background:var(--stage-2);color:#a9b6c2;padding:6px 11px;border-radius:8px 8px 0 0;font-size:12px;font-family:var(--font-mono)}
+.code-head .file{color:#79cdf5}
+.copy-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#cfd8e0;border-radius:6px;padding:3px 9px;font-size:10.5px;transition:.2s}
+.copy-btn:hover{background:var(--teal);color:#fff}
+pre{margin:0;background:#0f1620;color:#dbe4ec;border-radius:0 0 8px 8px;padding:12px 14px;overflow-x:auto;font-family:var(--font-mono);font-size:12.75px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.code-wrap.compact pre{font-size:10.2px;line-height:1.45;padding:9px 12px}
+.code-wrap.tight pre{font-size:11.5px;line-height:1.55;padding:10px 13px}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#5f7183;font-style:italic}pre .f{color:#82aaff}pre .n{color:#f78c6c}
+
+.flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fnode{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:10px;padding:9px 12px;text-align:center;min-width:88px;box-shadow:0 2px 6px rgba(24,36,48,.04)}
+.fnode .n{display:block;font-family:var(--font-head);font-size:13.5px;font-weight:700}
+.fnode .s{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.farr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:transparent;color:var(--coral);font-weight:800;font-size:13px}
+.fnode.alt{border-top-color:var(--amber)}
+.fnode.alt2{border-top-color:var(--blue)}
+.fnode.green{border-top-color:var(--green)}
+
+.panel{border-radius:12px;padding:14px 16px;border:1px solid;transition:.25s}
+.panel.bad{background:var(--red-l);border-color:#f0c4c0}
+.panel.good{background:var(--green-l);border-color:#bfe0cf}
+.panel .tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;margin-bottom:7px}
+.panel.bad .tag{color:var(--red)}
+.panel.good .tag{color:var(--green)}
+.panel .txt{font-family:var(--font-mono);font-size:12.5px;line-height:1.55;color:var(--ink)}
+.panel .note{font-size:12.5px;color:var(--ink-soft);margin-top:8px;line-height:1.5}
+.vs{display:grid;grid-template-columns:1fr 34px 1fr;gap:8px;align-items:stretch}
+@media(max-width:780px){.vs{grid-template-columns:1fr}}
+.vs .arrow-mid{display:grid;place-items:center;font-size:20px;color:var(--muted)}
+
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px;margin-top:8px}
+table.tbl th{background:var(--ink);color:#fff;text-align:left;padding:9px 12px;font-weight:600;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+table.tbl td{border-bottom:1px solid var(--line);padding:9px 12px;vertical-align:top;line-height:1.45}
+table.tbl tbody tr:last-child td{border-bottom:none}
+table.tbl tr:nth-child(even) td{background:rgba(238,242,245,.6)}
+table.tbl td:first-child{font-weight:600;color:var(--ink)}
+table.tbl code{font-family:var(--font-mono);font-size:11.5px;color:var(--teal-d)}
+
+.tree{font-family:var(--font-mono);font-size:13px;line-height:1.9;background:var(--stage-2);color:#c9d4de;border-radius:10px;padding:14px 18px;overflow-x:auto}
+.tree .folder{color:#82aaff}.tree .file{color:#c3e88d}.tree .mark{color:#f78c6c;font-weight:700}
+
+.tap-card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:13px 16px;font-size:14px;line-height:1.6;color:var(--ink-soft);transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+.tap-card:hover{background:var(--teal-l);border-color:#bcdfe9;transform:translateY(-1px)}
+.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0}
+@media(max-width:1050px){.step-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.step-grid{grid-template-columns:1fr}}
+.step-card{display:flex;gap:10px;align-items:flex-start;min-height:64px}
+.step-card .step-n{flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal-d);font-family:var(--font-head);font-size:12px;font-weight:700}
+
+.slide.divider .sheet{background:var(--ink);border-color:#2a3947}
+.slide.divider .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0)}
+.slide.divider .sheet-inner{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background-image:radial-gradient(600px 400px at 85% 40%,rgba(6,148,209,.28),transparent 70%)}
+.slide.divider h2{color:#fff;font-size:clamp(38px,6vw,72px);letter-spacing:-.03em;max-width:900px}
+.slide.divider .kicker{background:rgba(255,255,255,.1);color:#8fd4f5}
+.slide.divider .subtitle{color:#9fb0bd;font-size:17px}
+.slide.divider .big-index{position:absolute;right:46px;top:60px;font-family:var(--font-head);font-size:180px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.slide.divider .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+
+.slide.title .sheet{background:var(--ink)}
+.slide.title .sheet::before{background:linear-gradient(90deg,var(--teal),#8ad4f0,var(--amber))}
+.slide.title .sheet-inner{display:flex;flex-direction:column;justify-content:center;background-image:radial-gradient(700px 500px at 80% 30%,rgba(6,148,209,.3),transparent 70%),radial-gradient(500px 400px at 10% 90%,rgba(224,138,60,.18),transparent 70%)}
+.slide.title .badge{display:inline-flex;gap:10px;align-items:center;color:#8fd4f5;font-weight:700;letter-spacing:.18em;font-size:13px;text-transform:uppercase;margin-bottom:18px}
+.slide.title .badge .ln{width:34px;height:2px;background:var(--amber)}
+.slide.title h1{color:#fff;max-width:960px}
+.slide.title h1 .em{color:#69c6f2}
+.slide.title .sub{color:#b7c4cf;font-size:20px;margin-top:18px;max-width:760px;line-height:1.6}
+.slide.title .meta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.slide.title .meta .m{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:100px;padding:8px 15px;color:#d6e0e7;font-size:14px;font-weight:600}
+.slide.title .sheet-foot{background:transparent;border-color:#2a3947;color:#7d8b98}
+.slide.title .orbit{position:absolute;right:6%;top:50%;transform:translateY(-50%);width:250px;height:250px;opacity:.5}
+@media(max-width:900px){.slide.title .orbit{display:none}}
+
+/* ============================================================
+   LIVE DEMO COMPONENTS
+   ============================================================ */
+.browser{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 26px rgba(24,36,48,.12)}
+.browser-bar{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#f5f8fa,#e9eff3);border-bottom:1px solid var(--line);padding:8px 12px}
+.lights{display:flex;gap:5px}
+.lights i{display:block;width:9px;height:9px;border-radius:50%;background:#d9e1e7}
+.lights i:nth-child(1){background:#e58a7f}
+.lights i:nth-child(2){background:#e8c06a}
+.lights i:nth-child(3){background:#86c69d}
+.urlbar{flex:1;background:#fff;border:1px solid var(--line);border-radius:100px;padding:5px 12px;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.urlbar b{color:var(--teal-d);font-weight:600}
+.demo-nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:#fff}
+.demo-nav button{border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);border-radius:100px;padding:6px 12px;font-size:12px;font-weight:700;transition:.18s}
+.demo-nav button:hover{border-color:var(--teal);color:var(--teal-d)}
+.demo-nav button.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.demo-view{padding:24px 20px;min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(500px 240px at 50% 0%,rgba(6,148,209,.09),transparent 70%)}
+.demo-view h3{font-size:25px;color:var(--ink);margin-bottom:6px}
+.demo-view p{font-size:14px;color:var(--ink-soft);margin:0;max-width:430px}
+.demo-route-tag{display:inline-block;font-family:var(--font-mono);font-size:11px;background:var(--teal-l);color:var(--teal-d);border:1px solid #bcdfe9;border-radius:100px;padding:4px 10px;margin-bottom:10px}
+.demo-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.demo-stat{font-size:11.5px;font-weight:700;border-radius:100px;padding:5px 10px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-soft)}
+.demo-stat b{color:var(--green)}
+.fetch-demo{background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);border-radius:14px;padding:15px}
+.demo-actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.demo-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700;transition:.18s}
+.demo-btn:hover{border-color:var(--teal);background:var(--teal-l);transform:translateY(-1px)}
+.demo-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.demo-btn.danger{background:var(--red-l);border-color:#f0c4c0;color:var(--red)}
+.demo-output{min-height:136px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-soft);line-height:1.55}
+.demo-output .state-line{display:flex;align-items:center;gap:8px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.demo-output .state-line .pip{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.demo-output.loading .state-line .pip{background:var(--amber);animation:pulse 1s infinite}
+.demo-output.success .state-line .pip{background:var(--green)}
+.demo-output.error .state-line .pip{background:var(--red)}
+.demo-output .person{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:5px 0}
+.demo-output .person:last-child{border-bottom:none}
+.demo-output .person b{font-size:12.5px;color:var(--ink)}
+.demo-output .person span{font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+.quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:12px}
+.quiz-q .q{font-size:13.5px;font-weight:700;margin-bottom:10px;display:flex;align-items:center}
+.qnum{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--teal);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:800;margin-right:8px;flex:none}
+.opts{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+.opt{position:relative;border:1px solid var(--line);border-radius:8px;padding:8px 32px 8px 12px;font-size:12.5px;cursor:pointer;transition:.18s;background:var(--paper);font-weight:500;color:var(--ink-soft);user-select:none}
+.opt::after{content:"";position:absolute;right:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;border:2px solid var(--line);border-radius:50%;transition:.18s}
+.opt:hover{border-color:var(--teal);background:var(--teal-l)}
+.opt.correct{background:var(--green-l);border-color:var(--green);color:var(--green);font-weight:700}
+.opt.correct::after{content:"✓";border-color:var(--green);background:var(--green);color:#fff;font-size:10px;display:grid;place-items:center;line-height:1}
+.opt.wrong{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.opt.locked{cursor:default}
+.opt.locked:hover{border-color:var(--line);background:var(--paper)}
+.opt.locked.correct:hover{background:var(--green-l);border-color:var(--green)}
+.opt.locked.wrong:hover{background:var(--red-l);border-color:var(--red)}
+.expl{display:none;margin-top:9px;font-size:13px;color:var(--ink-soft);border-left:3px solid var(--amber);padding-left:10px;line-height:1.5}
+.expl.show{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sim-card{background:linear-gradient(180deg,#fff,var(--paper-2));border:1px solid var(--line);border-radius:14px;padding:16px}
+.sim-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sim-balance{font-family:var(--font-head);font-size:clamp(30px,3.4vw,42px);font-weight:800;color:var(--teal-d);line-height:1.1;margin:6px 0 2px}
+.quiz-score{color:#ffe0a3;font-size:12px;font-weight:800;padding:5px 11px;border-radius:100px;background:rgba(224,163,46,.18);border:1px solid rgba(224,163,46,.35);font-variant-numeric:tabular-nums;white-space:nowrap}
+.reset-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:15px;display:grid;place-items:center;transition:.2s;cursor:pointer}
+.reset-btn:hover{background:var(--amber);border-color:var(--amber)}
+
+@media(max-width:1050px){
+  .sheet-inner{padding:22px 24px 18px}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .g3{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr}
+  .sheet-foot{padding:0 16px;font-size:10px}
+  .hint-key{display:none}
+}
+@media print{
+  body{overflow:visible;background:#fff;height:auto}
+  #deck{height:auto}
+  .slide{display:flex!important;position:relative;page-break-after:always;height:100vh;padding:0}
+  .dock{display:none}
+  .sheet{box-shadow:none;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 01 TITLE -->
+<section class="slide title active">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <svg class="orbit" viewBox="0 0 250 250" fill="none" stroke="#69c6f2" stroke-width="1.2">
+        <circle cx="125" cy="125" r="100" opacity=".3"/><circle cx="125" cy="125" r="66" opacity=".45"/>
+        <circle cx="125" cy="125" r="30" opacity=".6"/>
+        <circle cx="125" cy="25" r="7" fill="#69c6f2" stroke="none"/>
+        <circle cx="191" cy="75" r="5" fill="#69c6f2" stroke="none"/>
+        <circle cx="59" cy="185" r="5" fill="#e08a3c" stroke="none"/>
+        <path d="M125 25 A100 100 0 0 1 191 75" stroke="#69c6f2" stroke-width="2"/>
+        <path d="M191 75 A100 100 0 0 1 59 185" stroke="#69c6f2" stroke-width="2"/>
+      </svg>
+      <div class="reveal"><div class="hero-logo"><img src="assets/koenig-logo.svg" alt="Koenig Solutions"></div></div>
+      <div class="reveal"><div class="badge"><span class="ln"></span> DAY 5 · React Training</div></div>
+      <div class="reveal"><h1>Performance Optimization<br><span class="em">and Testing</span></h1></div>
+      <div class="reveal"><p class="sub">Make React applications faster, test them with confidence, build for production, automate checks with CI, and deploy the ABC Bank application.</p></div>
+      <div class="reveal">
+        <div class="meta">
+          <span class="m">◈ Performance &amp; memoization</span>
+          <span class="m">◈ Testing with Vitest &amp; RTL</span>
+          <span class="m">◈ Build, CI &amp; deployment</span>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">01 / 43</span></div>
+  </div>
+</section>
+
+<!-- 02 ROADMAP -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Roadmap</span><h2>Today's topics</h2><p class="subtitle">Seven topics covering performance, testing, production builds, CI and deployment — using the ABC Bank application.</p></div>
+        <span class="num">00 · AGENDA</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card hoverable" data-goto="4"><div class="ico">01</div><h3>Re-renders</h3><p>Why components re-render and how to avoid unnecessary work.</p></div>
+        <div class="card hoverable" data-goto="8"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Memoization</h3><p>React.memo, useMemo and when to measure.</p></div>
+        <div class="card hoverable" data-goto="14"><div class="ico" style="background:var(--amber-l);color:var(--amber)">03</div><h3>Large Lists</h3><p>List virtualization with react-window.</p></div>
+        <div class="card hoverable" data-goto="18"><div class="ico" style="background:var(--green-l);color:var(--green)">04</div><h3>Code Splitting</h3><p>Lazy loading, Suspense and dynamic imports.</p></div>
+        <div class="card hoverable" data-goto="24"><div class="ico" style="background:var(--coral-l);color:var(--coral)">05</div><h3>Testing</h3><p>Vitest, React Testing Library, unit and interaction tests.</p></div>
+        <div class="card hoverable" data-goto="33"><div class="ico" style="background:var(--ink);color:#fff">06</div><h3>Build &amp; CI</h3><p>Production builds and GitHub Actions workflows.</p></div>
+        <div class="card hoverable" data-goto="38"><div class="ico" style="background:var(--teal-l);color:var(--teal-d)">07</div><h3>Deployment</h3><p>Publish ABC Bank with Vercel.</p></div>
+        <div class="card hoverable" data-goto="41"><div class="ico" style="background:var(--amber-l);color:var(--amber)">?</div><h3>Quiz</h3><p>Check your understanding.</p></div>
+      </div>
+      <div class="callout reveal" style="margin-top:12px">Optimization and testing are practical skills: <strong>measure first</strong>, change carefully, and verify behavior automatically.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">02 / 43</span></div>
+  </div>
+</section>
+
+<!-- 03 CONTEXT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Running example</span><h2>ABC Bank — from feature-complete to production-ready</h2><p class="subtitle">The same application now needs performance, quality checks, and a reliable release process.</p></div>
+        <span class="num">00 · CONTEXT</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card"><div class="ico">⚡</div><h3>Fast UI</h3><p>Avoid unnecessary work when balance or filters change.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">📋</div><h3>Large data</h3><p>Handle thousands of transactions without rendering every row.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">📦</div><h3>Smaller bundles</h3><p>Load Reports and utilities only when needed.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">🧪</div><h3>Confidence</h3><p>Unit and interaction tests catch regressions.</p></div>
+        <div class="card"><div class="ico" style="background:var(--coral-l);color:var(--coral)">⚙</div><h3>Automation</h3><p>CI runs tests and builds on every push or pull request.</p></div>
+        <div class="card" style="background:var(--ink);border-color:var(--ink)"><div class="ico" style="background:rgba(255,255,255,.12);color:#fff">🚀</div><h3 style="color:#fff">Deployment</h3><p style="color:#aebcc7">A production build goes live on a public URL.</p></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">03 / 43</span></div>
+  </div>
+</section>
+
+<!-- 04 DIVIDER MODULE 1 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">01</span>
+      <div class="kicker">Module 01</div>
+      <h2>React Performance Optimization</h2>
+      <p class="subtitle">Understand re-renders and reduce unnecessary work.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">04 / 43</span></div>
+  </div>
+</section>
+
+<!-- 05 WHAT IS RERENDER -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Core idea</span><h2>What is a re-render?</h2><p class="subtitle">A normal part of React — but unnecessary work can add up.</p></div>
+        <span class="num">01 · RE-RENDER</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">A re-render happens when React runs a component again to calculate what the UI should display.</div>
+          <div class="subhead">ABC Bank scenario</div>
+          <div class="tap-card">The dashboard displays <strong>Customer profile</strong>, <strong>Account balance</strong> and <strong>Transaction history</strong>. When balance changes, we don't want an expensive transaction-history component to do unnecessary work if its data has not changed.</div>
+          <div class="callout amber" style="margin-top:10px">Re-rendering is normal. Unnecessary re-renders can affect performance, especially when an application contains many components.</div>
+        </div>
+        <div>
+          <div class="subhead">What changes, what shouldn't</div>
+          <div class="flow" style="flex-direction:column;align-items:stretch">
+            <div class="fnode" style="text-align:left"><span class="n">Deposit clicked</span><span class="s">Balance state updates</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt" style="text-align:left"><span class="n">Parent renders</span><span class="s">Balance display must update</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt2" style="text-align:left"><span class="n">Transaction history</span><span class="s">Same data — avoid unnecessary work</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">05 / 43</span></div>
+  </div>
+</section>
+
+<!-- 06 RERENDER EXAMPLE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Example</span><h2>Parent re-render causes child re-render</h2><p class="subtitle">Observe the console to see when components render.</p></div>
+        <span class="num">01 · EXAMPLE</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useState } from "react";
+
+function TransactionHistory() {
+  console.log("TransactionHistory rendered");
+
+  return &lt;h3&gt;Transaction History&lt;/h3&gt;;
+}
+
+function App() {
+  const [balance, setBalance] = useState(5000);
+
+  return (
+    &lt;&gt;
+      &lt;h2&gt;Balance: ₹{balance}&lt;/h2&gt;
+
+      &lt;button onClick={() =&gt; setBalance(balance + 1000)}&gt;
+        Deposit
+      &lt;/button&gt;
+
+      &lt;TransactionHistory /&gt;
+    &lt;/&gt;
+  );
+}
+
+export default App;</pre>
+      </div>
+      <div class="callout reveal" style="margin-top:10px">This is not necessarily a problem for a small component. Optimization should be applied when profiling shows that rendering is expensive.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">06 / 43</span></div>
+  </div>
+</section>
+
+<!-- 07 OBSERVE + WAYS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Observe</span><h2>What should students observe?</h2><p class="subtitle">And what can we do before reaching for memoization?</p></div>
+        <span class="num">01 · OBSERVE</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">In the browser console</div>
+          <ul class="bullets">
+            <li>Open the browser console.</li>
+            <li>Initially, <strong>TransactionHistory rendered</strong> appears.</li>
+            <li>Click <strong>Deposit</strong>.</li>
+            <li>The parent component renders again.</li>
+            <li>The child component also renders again.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="subhead">Important ways to avoid unnecessary work</div>
+          <ul class="bullets">
+            <li>Keep state close to the component that needs it.</li>
+            <li>Avoid creating unnecessary state.</li>
+            <li>Avoid unnecessary Effects that update state.</li>
+            <li>Use memoization when it provides a measurable benefit.</li>
+            <li>Use list virtualization for very large lists.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout green reveal" style="margin-top:10px">Start with simple design choices. Reach for <code class="inline">memo</code>, <code class="inline">useMemo</code> and virtualization when there is a real performance problem.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">07 / 43</span></div>
+  </div>
+</section>
+<!-- 08 MEMOIZATION INTRO -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Memoization</span><h2>Remember previous results</h2><p class="subtitle">Reuse work when the relevant inputs have not changed.</p></div>
+        <span class="num">01 · MEMOIZATION</span>
+      </div>
+      <div class="callout reveal">Memoization means remembering a previous result and reusing it when the relevant inputs have not changed.</div>
+      <div class="grid g3 reveal" style="margin-top:14px">
+        <div class="card"><div class="ico">M</div><h3>React.memo</h3><p>Memoizes a component. Can skip re-rendering when props are unchanged.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">U</div><h3>useMemo</h3><p>Memoizes a calculation result until dependencies change.</p></div>
+        <div class="card"><div class="ico" style="background:var(--amber-l);color:var(--amber)">C</div><h3>useCallback</h3><p>Memoizes a function reference. Useful when passing callbacks to memoized children.</p></div>
+      </div>
+      <div class="callout amber reveal" style="margin-top:14px"><strong>Important:</strong> Memoization is an optimization, not a requirement. Do not use it everywhere. Measure performance first.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">08 / 43</span></div>
+  </div>
+</section>
+
+<!-- 09 REACT.MEMO -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> A. React.memo</span><h2>Skip re-rendering when props are unchanged</h2><p class="subtitle">React.memo uses a shallow comparison of props.</p></div>
+        <span class="num">01 · REACT.MEMO</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">TransactionHistory.jsx</div>
+          <div class="code-wrap tight" style="margin-top:0">
+            <div class="code-head"><span class="file">TransactionHistory.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { memo } from "react";
+
+const TransactionHistory = memo(({ transactions }) =&gt; {
+
+  console.log("Transaction History rendered");
+
+  return (
+    &lt;div&gt;
+      &lt;h3&gt;Transactions&lt;/h3&gt;
+
+      {transactions.map(item =&gt; (
+        &lt;p key={item.id}&gt;{item.description}&lt;/p&gt;
+      ))}
+    &lt;/div&gt;
+  );
+});
+
+export default TransactionHistory;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead">App.jsx</div>
+          <div class="code-wrap tight" style="margin-top:0">
+            <div class="code-head"><span class="file">App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useState } from "react";
+import TransactionHistory from "./TransactionHistory";
+
+const transactions = [
+  { id: 1, description: "Deposit ₹1,000" },
+  { id: 2, description: "Withdrawal ₹500" }
+];
+
+function App() {
+  const [balance, setBalance] = useState(5000);
+
+  return (
+    &lt;&gt;
+      &lt;h2&gt;Balance: ₹{balance}&lt;/h2&gt;
+      &lt;button onClick={() =&gt; setBalance(balance + 1000)}&gt;
+        Deposit
+      &lt;/button&gt;
+      &lt;TransactionHistory transactions={transactions} /&gt;
+    &lt;/&gt;
+  );
+}
+
+export default App;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">09 / 43</span></div>
+  </div>
+</section>
+
+<!-- 10 MEMO OBSERVE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> React.memo</span><h2>What should students observe?</h2><p class="subtitle">Same prop reference means the memoized child can skip rendering.</p></div>
+        <span class="num">01 · OBSERVE</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <ul class="bullets">
+            <li>Initially, the transaction component renders.</li>
+            <li>Click <strong>Deposit</strong>.</li>
+            <li>The parent re-renders.</li>
+            <li>The transaction component can skip rendering because its <code class="inline">transactions</code> prop is unchanged.</li>
+          </ul>
+          <div class="callout amber" style="margin-top:10px"><strong>Important:</strong> The <code class="inline">transactions</code> array is declared outside the component so it retains the same reference. If a new array is created on every parent render, <code class="inline">memo</code> may not prevent the child re-render.</div>
+        </div>
+        <div>
+          <div class="vs">
+            <div class="panel bad"><span class="tag">New reference every render</span><div class="txt">const txns = [{...}];
+&lt;History transactions={txns} /&gt;</div><div class="note">A new array means props look changed to shallow comparison.</div></div>
+            <div class="arrow-mid">→</div>
+            <div class="panel good"><span class="tag">Stable reference</span><div class="txt">const txns = [{...}]; // outside
+&lt;History transactions={txns} /&gt;</div><div class="note">Same reference, same prop value — memo can skip.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">10 / 43</span></div>
+  </div>
+</section>
+
+<!-- 11 USEMEMO -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> B. useMemo</span><h2>Memoize a calculation</h2><p class="subtitle">Remember the result until a dependency changes.</p></div>
+        <span class="num">01 · USEMEMO</span>
+      </div>
+      <div class="code-wrap tight reveal">
+        <div class="code-head"><span class="file">TransactionSummary.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useMemo, useState } from "react";
+
+function TransactionSummary() {
+
+  const [transactions] = useState([
+    { id: 1, amount: 1000 },
+    { id: 2, amount: 2000 },
+    { id: 3, amount: 1500 }
+  ]);
+
+  const [balance, setBalance] = useState(5000);
+
+  const total = useMemo(() =&gt; {
+    console.log("Calculating total");
+
+    return transactions.reduce(
+      (sum, item) =&gt; sum + item.amount,
+      0
+    );
+  }, [transactions]);
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Total Transactions: ₹{total}&lt;/h2&gt;
+      &lt;h3&gt;Balance: ₹{balance}&lt;/h3&gt;
+      &lt;button onClick={() =&gt; setBalance(balance + 500)}&gt;
+        Update Balance
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default TransactionSummary;</pre>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">11 / 43</span></div>
+  </div>
+</section>
+
+<!-- 12 USEMEMO OBSERVE + TABLE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Compare</span><h2>React.memo vs. useMemo</h2><p class="subtitle">Different tools for different kinds of work.</p></div>
+        <span class="num">01 · COMPARE</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">What should students observe?</div>
+          <ul class="bullets">
+            <li>Total transactions are calculated initially.</li>
+            <li>Clicking <strong>Update Balance</strong> changes the balance.</li>
+            <li>The total calculation is reused because the <code class="inline">transactions</code> array has not changed.</li>
+            <li><code class="inline">console.log("Calculating total")</code> does not run again.</li>
+          </ul>
+        </div>
+        <div>
+          <table class="tbl">
+            <thead><tr><th>React.memo</th><th>useMemo</th></tr></thead>
+            <tbody>
+              <tr><td>Memoizes a component</td><td>Memoizes a calculation result</td></tr>
+              <tr><td>Helps skip some component re-renders</td><td>Helps avoid repeated calculations</td></tr>
+              <tr><td>Wraps a component</td><td>Wraps a calculation function</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="callout coral reveal" style="margin-top:14px"><strong>Important:</strong> Memoization is an optimization, not a requirement. Do not use it everywhere. Measure performance first.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">12 / 43</span></div>
+  </div>
+</section>
+
+<!-- 13 PERFORMANCE RECAP -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Decision guide</span><h2>When should you optimize?</h2><p class="subtitle">Use a measured, practical sequence.</p></div>
+        <span class="num">01 · GUIDE</span>
+      </div>
+      <div class="step-grid reveal">
+        <div class="step-card tap-card"><span class="step-n">1</span><span><strong>Observe</strong><br>Reproduce a slow interaction and measure it.</span></div>
+        <div class="step-card tap-card"><span class="step-n">2</span><span><strong>Find the cost</strong><br>Profile which components or computations are expensive.</span></div>
+        <div class="step-card tap-card"><span class="step-n">3</span><span><strong>Reduce state scope</strong><br>Move state closer to the component that needs it.</span></div>
+        <div class="step-card tap-card"><span class="step-n">4</span><span><strong>Stabilize inputs</strong><br>Use stable references before memoizing children.</span></div>
+        <div class="step-card tap-card"><span class="step-n">5</span><span><strong>Apply memoization</strong><br>Use React.memo or useMemo where it measurably helps.</span></div>
+        <div class="step-card tap-card"><span class="step-n">6</span><span><strong>Handle big data</strong><br>Virtualize very large lists.</span></div>
+      </div>
+      <div class="callout green reveal" style="margin-top:14px">Premature optimization adds complexity. A simple component that re-renders is usually fine.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">13 / 43</span></div>
+  </div>
+</section>
+
+<!-- 14 DIVIDER MODULE 2 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">02</span>
+      <div class="kicker">Module 02</div>
+      <h2>Optimizing large lists</h2>
+      <p class="subtitle">Render only what the customer can see — with react-window.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">14 / 43</span></div>
+  </div>
+</section>
+
+<!-- 15 LIST VIRTUALIZATION -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Core idea</span><h2>What is list virtualization?</h2><p class="subtitle">Only the rows on screen — plus a small buffer — are rendered.</p></div>
+        <span class="num">02 · VIRTUALIZATION</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">List virtualization means rendering only the rows currently visible on the screen, plus a few additional rows around them.</div>
+          <div class="subhead">ABC Bank scenario</div>
+          <div class="tap-card">ABC Bank has <strong>10,000 customer transactions</strong>. If React renders all 10,000 rows at once, it may consume unnecessary resources.</div>
+          <div class="callout amber" style="margin-top:10px">The <code class="inline">react-window</code> library keeps the DOM small while the list still behaves like a long, scrollable list.</div>
+        </div>
+        <div>
+          <div class="subhead">Render a window, not the whole list</div>
+          <div class="flow" style="flex-direction:column;align-items:stretch">
+            <div class="fnode" style="text-align:left"><span class="n">10,000 transactions</span><span class="s">The full data set in memory</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt" style="text-align:left"><span class="n">Visible window</span><span class="s">About 10 rows rendered at a time</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode green" style="text-align:left"><span class="n">Scroll</span><span class="s">Rows are replaced as the window moves</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">15 / 43</span></div>
+  </div>
+</section>
+
+<!-- 16 REACT-WINDOW CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Implementation</span><h2>Virtualize the transaction list</h2><p class="subtitle">Install the library, then render rows through the List component.</p></div>
+        <span class="num">02 · REACT-WINDOW</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead">Step 1 · Install</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>npm install react-window</pre>
+          </div>
+          <div class="callout amber" style="margin-top:12px">The current <strong>react-window 2.x</strong> API uses <code class="inline">List</code> with <code class="inline">rowComponent</code>, <code class="inline">rowCount</code> and <code class="inline">rowHeight</code>. Older tutorials may show <code class="inline">FixedSizeList</code>, which belongs to version 1.x.</div>
+          <div class="subhead">Why it helps</div>
+          <ul class="bullets">
+            <li>Only visible rows become DOM elements.</li>
+            <li>Scrolling swaps rows instead of growing the page.</li>
+            <li>The application stays responsive with large data sets.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Step 2 · TransactionList.jsx</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">TransactionList.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { List } from "react-window";
+
+const transactions = Array.from(
+  { length: 10000 },
+  (_, index) =&gt; ({
+    id: index + 1,
+    amount: (index + 1) * 100
+  })
+);
+
+function TransactionRow({ index, style, ariaAttributes }) {
+  const transaction = transactions[index];
+
+  return (
+    &lt;div style={style} {...ariaAttributes}&gt;
+      Transaction #{transaction.id} - ₹{transaction.amount}
+    &lt;/div&gt;
+  );
+}
+
+function TransactionList() {
+  return (
+    &lt;List
+      rowComponent={TransactionRow}
+      rowCount={transactions.length}
+      rowHeight={40}
+      rowProps={{}}
+      style={{ height: 400, width: 350 }}
+    /&gt;
+  );
+}
+
+export default TransactionList;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">16 / 43</span></div>
+  </div>
+</section>
+
+<!-- 17 LIST OBSERVE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Observe</span><h2>What should students observe?</h2><p class="subtitle">And when is virtualization worth the extra dependency?</p></div>
+        <span class="num">02 · OBSERVE</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">Run the virtualized list</div>
+          <ul class="bullets">
+            <li>The application has <strong>10,000 transactions</strong>.</li>
+            <li>Only the visible rows are rendered at a time.</li>
+            <li>Scrolling loads the appropriate rows.</li>
+            <li>This reduces the amount of DOM content React needs to manage.</li>
+          </ul>
+          <div class="callout green" style="margin-top:10px">Open DevTools and inspect the list: the number of row elements stays small while the data set is huge.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">When should we use it?</div>
+          <div class="grid g2">
+            <div class="card"><div class="ico">📋</div><h3>Long collections</h3><p>Transaction histories, customer lists, logs, search results and large tables.</p></div>
+            <div class="card" style="background:var(--amber-l);border-color:#f0dcb4"><div class="ico" style="background:#fff;color:var(--amber)">!</div><h3>Small lists</h3><p>For a handful of rows, normal <code class="inline">.map()</code> rendering is usually sufficient.</p></div>
+          </div>
+          <div class="callout amber" style="margin-top:12px">Measure before adding complexity. Virtualization is most valuable when rendering every row is measurably slow.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">17 / 43</span></div>
+  </div>
+</section>
+
+<!-- 18 DIVIDER MODULE 3 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">03</span>
+      <div class="kicker">Module 03</div>
+      <h2>Code splitting &amp; lazy loading</h2>
+      <p class="subtitle">Ship less JavaScript up front and load the rest on demand.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">18 / 43</span></div>
+  </div>
+</section>
+
+<!-- 19 CODE SPLITTING INTRO -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Core idea</span><h2>Introduction to code splitting</h2><p class="subtitle">Divide JavaScript into chunks instead of loading everything at the beginning.</p></div>
+        <span class="num">03 · CODE SPLITTING</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">Code splitting means dividing the application's JavaScript code into smaller files or chunks instead of loading everything together at the beginning.</div>
+          <div class="subhead">ABC Bank scenario</div>
+          <div class="tap-card">The application has <strong>Home</strong>, <strong>Dashboard</strong>, <strong>Transaction history</strong>, <strong>Loan management</strong> and <strong>Reports</strong>. A customer opening Home may not need the Loan Management or Reports code immediately — load those sections only when required.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Benefits</div>
+          <ul class="bullets">
+            <li>Smaller initial JavaScript bundle.</li>
+            <li>Faster initial loading.</li>
+            <li>Better performance for larger applications.</li>
+            <li>Unnecessary pages are not loaded immediately.</li>
+          </ul>
+          <div class="vs" style="margin-top:12px">
+            <div class="panel bad"><span class="tag">One big bundle</span><div class="note">Every page and utility must download before Home becomes usable.</div></div>
+            <div class="arrow-mid">→</div>
+            <div class="panel good"><span class="tag">Split chunks</span><div class="note">Home loads fast; Reports and utilities arrive only when needed.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">19 / 43</span></div>
+  </div>
+</section>
+
+<!-- 20 LAZY + SUSPENSE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> React features</span><h2>React.lazy and Suspense</h2><p class="subtitle">Load a component dynamically and show a fallback while it arrives.</p></div>
+        <span class="num">03 · LAZY LOADING</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="tap-card" style="margin-bottom:10px"><strong>React.lazy()</strong> allows us to load a component dynamically when React needs to render it.</div>
+          <div class="tap-card"><strong>Suspense</strong> displays temporary fallback content while a lazy-loaded component is being loaded.</div>
+          <div class="callout amber" style="margin-top:12px">React's Suspense supports lazy-loaded components. It does <strong>not</strong> automatically detect data fetching performed inside a normal <code class="inline">useEffect</code>.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">ABC Bank · open Reports on demand</div>
+          <div class="flow" style="flex-direction:column;align-items:stretch">
+            <div class="fnode" style="text-align:left"><span class="n">Customer opens Reports</span><span class="s">The route needs the component</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt" style="text-align:left"><span class="n">Load the chunk</span><span class="s">React fetches Reports.js</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode alt2" style="text-align:left"><span class="n">Show the fallback</span><span class="s">"Loading Reports..."</span></div>
+            <div class="farr" style="margin:0 auto;transform:rotate(90deg)">→</div>
+            <div class="fnode green" style="text-align:left"><span class="n">Render Reports</span><span class="s">The loaded component appears</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">20 / 43</span></div>
+  </div>
+</section>
+
+<!-- 21 LAZY CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Implementation</span><h2>Lazy-load the Reports page</h2><p class="subtitle">A dynamic import wrapped by React.lazy, rendered inside Suspense.</p></div>
+        <span class="num">03 · EXAMPLE</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">Step 1 · Create Reports.jsx</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">Reports.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>function Reports() {
+  return &lt;h2&gt;ABC Bank Reports&lt;/h2&gt;;
+}
+
+export default Reports;</pre>
+          </div>
+          <div class="callout green" style="margin-top:12px">The component that is lazy-loaded must have a <strong>default export</strong> so <code class="inline">React.lazy</code> knows what to render.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Step 2 · Load it lazily in App.jsx</div>
+          <div class="code-wrap tight" style="margin-top:0">
+            <div class="code-head"><span class="file">App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { lazy, Suspense } from "react";
+
+const Reports = lazy(() =&gt; import("./Reports"));
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;ABC Bank&lt;/h1&gt;
+
+      &lt;Suspense fallback={&lt;p&gt;Loading Reports...&lt;/p&gt;}&gt;
+        &lt;Reports /&gt;
+      &lt;/Suspense&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">21 / 43</span></div>
+  </div>
+</section>
+
+<!-- 22 DYNAMIC IMPORTS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> JavaScript feature</span><h2>Dynamic imports</h2><p class="subtitle">Load a module when it is needed, not at the top of the file.</p></div>
+        <span class="num">03 · DYNAMIC IMPORT</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">Step 1 · Create reportUtils.js</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">reportUtils.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>export function generateReport() {
+  return "Monthly Bank Report Generated";
+}</pre>
+          </div>
+          <div class="subhead">Step 2 · Import it on click</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>function App() {
+  async function handleReport() {
+    const reportModule =
+      await import("./reportUtils");
+
+    alert(reportModule.generateReport());
+  }
+
+  return (
+    &lt;button onClick={handleReport}&gt;
+      Generate Report
+    &lt;/button&gt;
+  );
+}
+
+export default App;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">What should students observe?</div>
+          <ul class="bullets">
+            <li>The report utility is <strong>not imported</strong> at the top of the file.</li>
+            <li>Clicking the button loads the module.</li>
+            <li>The imported function is executed after loading.</li>
+            <li>The application's initial JavaScript does not include the report utility.</li>
+          </ul>
+          <div class="callout" style="margin-top:12px">A dynamic import uses the JavaScript <code class="inline">import()</code> function and returns a <strong>Promise</strong>.</div>
+          <div class="callout amber" style="margin-top:10px">Use dynamic imports for actions such as "Generate Report" that are not needed on first load.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">22 / 43</span></div>
+  </div>
+</section>
+
+<!-- 23 LAZY VS DYNAMIC -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Compare</span><h2>React.lazy vs. dynamic import</h2><p class="subtitle">Related ideas — one is a React feature, the other is JavaScript.</p></div>
+        <span class="num">03 · COMPARE</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <table class="tbl">
+            <thead><tr><th></th><th>Dynamic import</th><th>React.lazy</th></tr></thead>
+            <tbody>
+              <tr><td>Nature</td><td>JavaScript feature</td><td>React feature</td></tr>
+              <tr><td>Loads</td><td>A module dynamically</td><td>A component dynamically</td></tr>
+              <tr><td>Returns</td><td>A Promise</td><td>Uses a dynamic import function</td></tr>
+              <tr><td>Useful for</td><td>Functions and utilities</td><td>Lazy-loaded React components</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Choose the right tool</div>
+          <div class="grid g2">
+            <div class="card"><div class="ico">🧩</div><h3>Lazy page</h3><p>Reports, Loan Management and other route-level screens.</p></div>
+            <div class="card" style="background:var(--blue-l);border-color:#cfe0f6"><div class="ico" style="background:#fff;color:var(--blue)">⚙</div><h3>Dynamic utility</h3><p>PDF export, report generation or heavy helpers triggered by a click.</p></div>
+          </div>
+          <div class="callout green" style="margin-top:12px">Both approaches use the same underlying <code class="inline">import()</code> promise. React.lazy adds React-specific rendering and Suspense integration.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">23 / 43</span></div>
+  </div>
+</section>
+
+<!-- 24 DIVIDER MODULE 4 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">04</span>
+      <div class="kicker">Module 04</div>
+      <h2>React component testing</h2>
+      <p class="subtitle">Verify behavior with Vitest and React Testing Library.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">24 / 43</span></div>
+  </div>
+</section>
+
+<!-- 25 TESTING INTRO -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Foundations</span><h2>Introduction to testing</h2><p class="subtitle">Check whether the application behaves as expected — from the user's point of view.</p></div>
+        <span class="num">04 · TESTING</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">Testing means checking whether an application behaves as expected.</div>
+          <div class="subhead">ABC Bank · what we need to check</div>
+          <ul class="bullets">
+            <li>Whether the login form appears.</li>
+            <li>Whether clicking Deposit updates the balance.</li>
+            <li>Whether customer details are displayed.</li>
+            <li>Whether validation messages appear.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="grid g2">
+            <div class="card"><div class="ico">J</div><h3>Jest</h3><p>A JavaScript testing framework used to run tests and make assertions.</p></div>
+            <div class="card" style="background:var(--blue-l);border-color:#cfe0f6"><div class="ico" style="background:#fff;color:var(--blue)">R</div><h3>RTL</h3><p>React Testing Library tests components from the user's perspective — finding buttons, entering text and clicking.</p></div>
+          </div>
+          <div class="callout amber" style="margin-top:12px"><strong>For a Vite project:</strong> Jest is not directly supported by Vite's plugin system. <strong>Vitest + React Testing Library</strong> is the simpler modern setup. RTL is not tied to Jest and can work with different test runners.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">25 / 43</span></div>
+  </div>
+</section>
+
+<!-- 26 INSTALL + CONFIG -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Setup</span><h2>Install and configure Vitest</h2><p class="subtitle">One install command, a test block in Vite config, and a setup file.</p></div>
+        <span class="num">04 · SETUP</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">Step 1 · Install testing libraries</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event</pre>
+          </div>
+          <div class="subhead">Step 2 · Add the setup file</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">src/setupTests.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import "@testing-library/jest-dom/vitest";</pre>
+          </div>
+          <div class="subhead">Step 3 · Add the test script</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">package.json</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>{
+  "scripts": {
+    "test": "vitest"
+  }
+}</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Step 4 · Configure Vitest</div>
+          <div class="code-wrap tight" style="margin-top:0">
+            <div class="code-head"><span class="file">vite.config.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+
+  test: {
+    environment: "jsdom",
+    setupFiles: "./src/setupTests.js"
+  }
+});</pre>
+          </div>
+          <div class="callout" style="margin-top:12px"><code class="inline">jsdom</code> provides a browser-like DOM for tests, while the setup file adds matchers such as <code class="inline">toBeInTheDocument()</code>.</div>
+          <div class="callout green" style="margin-top:10px">Run the test suite with <code class="inline">npm test</code>.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">26 / 43</span></div>
+  </div>
+</section>
+
+<!-- 27 UNIT TEST -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Unit testing</span><h2>Test a component in isolation</h2><p class="subtitle">A unit test checks a small individual part of the application.</p></div>
+        <span class="num">04 · UNIT TEST</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout" style="margin-bottom:10px">ABC Bank scenario: test whether the <strong>Account Balance</strong> component displays the correct balance.</div>
+          <div class="subhead" style="margin-top:0">Step 1 · Create the component</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">AccountBalance.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>function AccountBalance({ balance }) {
+  return &lt;h2&gt;Balance: ₹{balance}&lt;/h2&gt;;
+}
+
+export default AccountBalance;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Step 2 · Write the test</div>
+          <div class="code-wrap tight" style="margin-top:0">
+            <div class="code-head"><span class="file">AccountBalance.test.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { render, screen } from "@testing-library/react";
+import AccountBalance from "./AccountBalance";
+
+test("displays the account balance", () =&gt; {
+
+  render(&lt;AccountBalance balance={5000} /&gt;);
+
+  expect(
+    screen.getByText("Balance: ₹5000")
+  ).toBeInTheDocument();
+
+});</pre>
+          </div>
+          <div class="callout amber" style="margin-top:12px">Test files usually sit next to the component and use the <code class="inline">.test.jsx</code> suffix so Vitest finds them automatically.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">27 / 43</span></div>
+  </div>
+</section>
+
+<!-- 28 RUN + EXPLAIN -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Run</span><h2>Run the test and read the result</h2><p class="subtitle">Every test line maps to a clear testing concept.</p></div>
+        <span class="num">04 · RESULT</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">Step 3 · Run the test</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>npm test</pre>
+          </div>
+          <div class="subhead">Expected result</div>
+          <div class="panel good">
+            <span class="tag">Test passed</span>
+            <div class="txt">✓ displays the account balance</div>
+          </div>
+          <div class="callout green" style="margin-top:12px">A passing test proves the component renders the expected text for the given props.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">What is happening?</div>
+          <div class="step-grid" style="grid-template-columns:1fr">
+            <div class="step-card tap-card"><span class="step-n">1</span><span><strong>render()</strong><br>Displays the component in the test environment.</span></div>
+            <div class="step-card tap-card"><span class="step-n">2</span><span><strong>screen.getByText()</strong><br>Searches for the expected text.</span></div>
+            <div class="step-card tap-card"><span class="step-n">3</span><span><strong>expect()</strong><br>Checks the result.</span></div>
+            <div class="step-card tap-card"><span class="step-n">4</span><span><strong>toBeInTheDocument()</strong><br>Verifies that the element exists.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">28 / 43</span></div>
+  </div>
+</section>
+
+<!-- 29 INTERACTION TESTING -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Interaction testing</span><h2>Test what happens when the user acts</h2><p class="subtitle">Clicking, typing, submitting and selecting — just like a real customer.</p></div>
+        <span class="num">04 · INTERACTION</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">Interaction testing checks how the application responds when a user performs an action.</div>
+          <div class="subhead">Examples</div>
+          <ul class="bullets">
+            <li>Clicking a button.</li>
+            <li>Entering text.</li>
+            <li>Submitting a form.</li>
+            <li>Selecting an option.</li>
+          </ul>
+          <div class="callout amber" style="margin-top:10px">ABC Bank scenario: test whether clicking <strong>Deposit</strong> increases the account balance.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Component · BankAccount.jsx</div>
+          <div class="code-wrap tight" style="margin-top:0">
+            <div class="code-head"><span class="file">BankAccount.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { useState } from "react";
+
+function BankAccount() {
+  const [balance, setBalance] = useState(5000);
+
+  return (
+    &lt;&gt;
+      &lt;h2&gt;Balance: ₹{balance}&lt;/h2&gt;
+
+      &lt;button
+        onClick={() =&gt;
+          setBalance(previous =&gt; previous + 1000)
+        }
+      &gt;
+        Deposit
+      &lt;/button&gt;
+    &lt;/&gt;
+  );
+}
+
+export default BankAccount;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">29 / 43</span></div>
+  </div>
+</section>
+
+<!-- 30 INTERACTION TEST CODE -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Test</span><h2>Simulate the deposit click</h2><p class="subtitle">userEvent performs the interaction, then we assert the visible result.</p></div>
+        <span class="num">04 · USER EVENT</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">BankAccount.test.jsx</div>
+          <div class="code-wrap tight" style="margin-top:0">
+            <div class="code-head"><span class="file">BankAccount.test.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import BankAccount from "./BankAccount";
+
+test("increases balance after deposit", async () =&gt; {
+
+  const user = userEvent.setup();
+
+  render(&lt;BankAccount /&gt;);
+
+  await user.click(
+    screen.getByRole("button", { name: "Deposit" })
+  );
+
+  expect(
+    screen.getByText("Balance: ₹6000")
+  ).toBeInTheDocument();
+
+});</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">What should students observe?</div>
+          <div class="step-grid" style="grid-template-columns:1fr">
+            <div class="step-card tap-card"><span class="step-n">1</span><span>The test renders the <strong>BankAccount</strong> component.</span></div>
+            <div class="step-card tap-card"><span class="step-n">2</span><span>It finds the <strong>Deposit</strong> button by its role and name.</span></div>
+            <div class="step-card tap-card"><span class="step-n">3</span><span>It simulates a user click.</span></div>
+            <div class="step-card tap-card"><span class="step-n">4</span><span>It checks whether the balance changes from <strong>₹5,000</strong> to <strong>₹6,000</strong>.</span></div>
+          </div>
+          <div class="callout green" style="margin-top:10px">Because the click updates state asynchronously, the test is <code class="inline">async</code> and uses <code class="inline">await user.click()</code>.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">30 / 43</span></div>
+  </div>
+</section>
+
+<!-- 31 UNIT VS INTERACTION -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Compare</span><h2>Unit vs. interaction testing</h2><p class="subtitle">Both are valuable — they answer different questions.</p></div>
+        <span class="num">04 · COMPARE</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <table class="tbl">
+            <thead><tr><th>Unit test</th><th>Interaction test</th></tr></thead>
+            <tbody>
+              <tr><td>Checks an individual component or function</td><td>Checks what happens when the user interacts with the UI</td></tr>
+              <tr><td>Renders with specific props</td><td>Finds elements, clicks and types</td></tr>
+              <tr><td>Asserts the rendered output</td><td>Asserts the updated UI after an action</td></tr>
+              <tr><td>Fast and focused</td><td>Closer to real customer behavior</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">What should we test?</div>
+          <ul class="bullets">
+            <li>Visible content the customer relies on, such as balances and labels.</li>
+            <li>Important actions: deposit, withdraw, login, submit.</li>
+            <li>Validation and error messages.</li>
+            <li>Loading and empty states for data-driven screens.</li>
+          </ul>
+          <div class="callout amber" style="margin-top:10px">Prefer tests that describe <strong>behavior</strong>, not internal implementation details. A refactor should not break a good test.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">31 / 43</span></div>
+  </div>
+</section>
+
+<!-- 32 TESTING BEST PRACTICES -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Best practices</span><h2>Write tests that stay useful</h2><p class="subtitle">Small, user-focused and resilient to refactoring.</p></div>
+        <span class="num">04 · PRACTICE</span>
+      </div>
+      <div class="grid g3 reveal">
+        <div class="card"><div class="ico">👤</div><h3>Query like a user</h3><p>Prefer <code class="inline">getByRole</code> and visible text over CSS classes or test IDs.</p></div>
+        <div class="card" style="background:var(--blue-l);border-color:#cfe0f6"><div class="ico" style="background:#fff;color:var(--blue)">⚡</div><h3>Use userEvent</h3><p>Simulate real interactions rather than calling handlers directly.</p></div>
+        <div class="card" style="background:var(--amber-l);border-color:#f0dcb4"><div class="ico" style="background:#fff;color:var(--amber)">⏳</div><h3>Await async UI</h3><p>Use <code class="inline">await</code> with userEvent and <code class="inline">findBy*</code> queries when content appears later.</p></div>
+        <div class="card" style="background:var(--green-l);border-color:#bfe0cf"><div class="ico" style="background:#fff;color:var(--green)">🎯</div><h3>One behavior</h3><p>Keep each test focused on a single meaningful outcome.</p></div>
+        <div class="card" style="background:var(--coral-l);border-color:#f0c4c0"><div class="ico" style="background:#fff;color:var(--coral)">🧪</div><h3>Test the contract</h3><p>Assert what the customer sees, not how state is stored inside.</p></div>
+        <div class="card" style="background:var(--ink);border-color:var(--ink)"><div class="ico" style="background:rgba(255,255,255,.12);color:#fff">🔁</div><h3 style="color:#fff">Run often</h3><p style="color:#aebcc7">Run locally with <code class="inline" style="color:#8fd4f5">npm test</code> and automatically in CI.</p></div>
+      </div>
+      <div class="callout green reveal" style="margin-top:12px">A useful test gives you confidence to change the application — without slowing the team down.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">32 / 43</span></div>
+  </div>
+</section>
+
+<!-- 33 DIVIDER MODULE 5 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">05</span>
+      <div class="kicker">Module 05</div>
+      <h2>Production builds &amp; CI</h2>
+      <p class="subtitle">Create an optimized build — and check every change automatically.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">33 / 43</span></div>
+  </div>
+</section>
+
+<!-- 34 PRODUCTION BUILD -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Build</span><h2>Building the application for production</h2><p class="subtitle">Development uses a dev server. Publishing needs an optimized build.</p></div>
+        <span class="num">05 · BUILD</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">During development</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>npm run dev</pre>
+          </div>
+          <div class="subhead">Before publishing</div>
+          <ul class="bullets">
+            <li>Optimizes JavaScript and CSS.</li>
+            <li>Creates smaller production files.</li>
+            <li>Prepares the application for hosting.</li>
+            <li>Generates the files that users will access.</li>
+          </ul>
+          <div class="code-wrap compact" style="margin-top:8px">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>npm run build</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Vite creates a dist folder</div>
+          <div class="tree" style="white-space:pre;line-height:1.8">abc-bank/
+├── src/
+├── public/
+├── <span class="mark">dist/</span>
+│   ├── index.html
+│   └── assets/
+│       ├── index-xxxxx.js
+│       └── index-xxxxx.css
+└── package.json</div>
+          <div class="callout" style="margin-top:12px">The <code class="inline">dist</code> folder contains the optimized application files — this is what gets deployed.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">34 / 43</span></div>
+  </div>
+</section>
+
+<!-- 35 PREVIEW -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Verify</span><h2>Test the production build locally</h2><p class="subtitle">Catch build-only problems before users do.</p></div>
+        <span class="num">05 · PREVIEW</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">Serve the generated build</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>npm run preview</pre>
+          </div>
+          <div class="callout" style="margin-top:12px">Preview serves the files from <code class="inline">dist</code>, not the development server. It is the closest local check to the deployed application.</div>
+          <div class="callout green" style="margin-top:10px">What should students observe? <strong>npm run build</strong> generates the dist folder, <strong>npm run preview</strong> serves it, and the application should work as expected.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Release checklist</div>
+          <div class="step-grid" style="grid-template-columns:1fr">
+            <div class="step-card tap-card"><span class="step-n">1</span><span><strong>Build</strong><br>Run <code class="inline">npm run build</code> and confirm dist exists.</span></div>
+            <div class="step-card tap-card"><span class="step-n">2</span><span><strong>Preview</strong><br>Run <code class="inline">npm run preview</code> and open the URL.</span></div>
+            <div class="step-card tap-card"><span class="step-n">3</span><span><strong>Click through</strong><br>Check navigation, balance updates and the Reports chunk.</span></div>
+            <div class="step-card tap-card"><span class="step-n">4</span><span><strong>Check the console</strong><br>No errors, no failed asset requests.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">35 / 43</span></div>
+  </div>
+</section>
+
+<!-- 36 WHAT IS CI -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Continuous integration</span><h2>What is CI?</h2><p class="subtitle">Automatically check every push and pull request.</p></div>
+        <span class="num">05 · CI</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout"><strong>CI</strong> stands for Continuous Integration — code is automatically checked whenever developers push changes to a shared repository or create a pull request.</div>
+          <div class="subhead">ABC Bank scenario</div>
+          <div class="tap-card">Three developers work on the application: one updates the <strong>dashboard</strong>, one updates <strong>customer details</strong>, one updates <strong>transactions</strong>. Whenever someone pushes code to GitHub, we want automatic checks before merging or releasing.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">On every push, CI should</div>
+          <div class="step-grid" style="grid-template-columns:1fr">
+            <div class="step-card tap-card"><span class="step-n">1</span><span>Install dependencies.</span></div>
+            <div class="step-card tap-card"><span class="step-n">2</span><span>Run the tests.</span></div>
+            <div class="step-card tap-card"><span class="step-n">3</span><span>Build the application.</span></div>
+            <div class="step-card tap-card"><span class="step-n">4</span><span>Identify errors before merging or releasing the code.</span></div>
+          </div>
+          <div class="callout green" style="margin-top:10px">A failing workflow is a warning — not a failure of the team. Fix it before it reaches users.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">36 / 43</span></div>
+  </div>
+</section>
+
+<!-- 37 GITHUB ACTIONS -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> GitHub Actions</span><h2>Automate tests and builds</h2><p class="subtitle">Push the project, add a workflow, and watch the Actions tab.</p></div>
+        <span class="num">05 · WORKFLOW</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">Step 1 · Push the project</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>git init
+git add .
+git commit -m "Initial ABC Bank application"
+git branch -M main
+git remote add origin YOUR_GITHUB_REPOSITORY_URL
+git push -u origin main</pre>
+          </div>
+          <div class="subhead">Step 2 · Verify the workflow</div>
+          <ul class="bullets">
+            <li>Push <code class="inline">.github/workflows/ci.yml</code> to GitHub.</li>
+            <li>Open the repository and click the <strong>Actions</strong> tab.</li>
+            <li>Select <strong>ABC Bank CI</strong> and check the run.</li>
+            <li>A green check means success; red means a test or build failed.</li>
+          </ul>
+          <div class="callout amber" style="margin-top:8px">Use a Node.js version that matches your project and deployment environment.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">.github/workflows/ci.yml</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">ci.yml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>name: ABC Bank CI
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test -- --run
+
+      - name: Build application
+        run: npm run build</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">37 / 43</span></div>
+  </div>
+</section>
+
+<!-- 38 DIVIDER MODULE 6 -->
+<section class="slide divider">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <span class="big-index">06</span>
+      <div class="kicker">Module 06</div>
+      <h2>Deploying to hosting services</h2>
+      <p class="subtitle">Publish ABC Bank on a public URL with Vercel.</p>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">38 / 43</span></div>
+  </div>
+</section>
+
+<!-- 39 DEPLOYMENT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Deployment</span><h2>Publish the application</h2><p class="subtitle">Deployment makes the app available at a public URL.</p></div>
+        <span class="num">06 · DEPLOY</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="callout">Deployment means publishing the application on a hosting service so users can access it through a public URL.</div>
+          <div class="panel good" style="margin-top:10px"><span class="tag">Public URL</span><div class="txt">https://abc-bank-demo.vercel.app</div></div>
+          <div class="subhead">Common hosting services</div>
+          <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="demo-stat"><b>Vercel</b></span>
+            <span class="demo-stat"><b>Netlify</b></span>
+            <span class="demo-stat"><b>GitHub Pages</b></span>
+          </div>
+          <div class="subhead">Step 1 &amp; 2 · Build and push</div>
+          <div class="code-wrap compact" style="margin-top:0">
+            <div class="code-head"><span class="file">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>npm run build
+
+git add .
+git commit -m "Prepare ABC Bank for deployment"
+git push origin main</pre>
+          </div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">Step 3 · Deploy using Vercel</div>
+          <div class="step-grid" style="grid-template-columns:1fr">
+            <div class="step-card tap-card"><span class="step-n">1</span><span>Open Vercel and sign in using GitHub.</span></div>
+            <div class="step-card tap-card"><span class="step-n">2</span><span>Select <strong>Add New Project</strong>.</span></div>
+            <div class="step-card tap-card"><span class="step-n">3</span><span>Import the ABC Bank GitHub repository.</span></div>
+            <div class="step-card tap-card"><span class="step-n">4</span><span>Configure the Vite build settings.</span></div>
+            <div class="step-card tap-card"><span class="step-n">5</span><span>Click <strong>Deploy</strong> and wait for the deployment to complete.</span></div>
+            <div class="step-card tap-card"><span class="step-n">6</span><span>Open the generated public URL.</span></div>
+          </div>
+          <div class="callout green" style="margin-top:10px">New deployments can be triggered when changes are pushed to the connected GitHub repository.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">39 / 43</span></div>
+  </div>
+</section>
+
+<!-- 40 VERCEL SETTINGS + REWRITES -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Configuration</span><h2>Vite settings and React Router rewrites</h2><p class="subtitle">Tell Vercel how to build the app — and how to handle client-side routes.</p></div>
+        <span class="num">06 · CONFIG</span>
+      </div>
+      <div class="two-col reveal">
+        <div>
+          <div class="subhead" style="margin-top:0">Vite deployment settings</div>
+          <table class="tbl">
+            <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Framework preset</td><td>Vite</td></tr>
+              <tr><td>Build command</td><td><code>npm run build</code></td></tr>
+              <tr><td>Output directory</td><td><code>dist</code></td></tr>
+              <tr><td>Install command</td><td><code>npm install</code></td></tr>
+            </tbody>
+          </table>
+          <div class="callout amber" style="margin-top:12px">These are usually detected automatically. Confirm them before clicking Deploy.</div>
+        </div>
+        <div>
+          <div class="subhead" style="margin-top:0">React Router on Vercel</div>
+          <div class="callout">Send unknown application paths back to <code class="inline">index.html</code>. Otherwise, refreshing <code class="inline">/dashboard</code> may return a hosting-level 404.</div>
+          <div class="code-wrap compact" style="margin-top:10px">
+            <div class="code-head"><span class="file">vercel.json</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ]
+}</pre>
+          </div>
+          <div class="subhead">What should students observe?</div>
+          <ul class="bullets">
+            <li>The React application is published online.</li>
+            <li>A public URL is generated and works in another browser.</li>
+            <li>Refreshing a client-side route still loads the app.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">40 / 43</span></div>
+  </div>
+</section>
+
+<!-- 41 QUIZ 1 -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Questions 1–4</span><h2>Quiz · Performance</h2><p class="subtitle">Click one option per question for instant feedback.</p></div>
+        <span class="num">QUIZ · 1/2</span>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">1</span>What does <code>React.memo</code> compare by default to decide whether to skip a re-render?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">Props, using a shallow comparison</div>
+          <div class="opt">The component's internal state</div>
+          <div class="opt">The rendered DOM tree</div>
+          <div class="opt">The dependency array</div>
+        </div>
+        <div class="expl">Correct. React.memo shallowly compares props, which is why stable object and array references matter.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">2</span>Which hook memoizes the result of an expensive calculation?</div>
+        <div class="opts">
+          <div class="opt">useState</div>
+          <div class="opt" data-correct="true">useMemo</div>
+          <div class="opt">useEffect</div>
+          <div class="opt">useRef</div>
+        </div>
+        <div class="expl">Correct. useMemo caches a computed value until one of its dependencies changes.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">3</span>In the react-window 2.x API, which component renders a virtualized list?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">List</div>
+          <div class="opt">FixedSizeList</div>
+          <div class="opt">VirtualTable</div>
+          <div class="opt">ScrollView</div>
+        </div>
+        <div class="expl">Correct. react-window 2.x uses List with rowComponent, rowCount and rowHeight. FixedSizeList belongs to version 1.x.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">4</span>What does code splitting primarily reduce?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">The JavaScript that must be downloaded on initial load</div>
+          <div class="opt">The number of CSS rules</div>
+          <div class="opt">The size of the database</div>
+          <div class="opt">The number of tests</div>
+        </div>
+        <div class="expl">Correct. Splitting code into chunks makes the initial bundle smaller and loads less critical code later.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">41 / 43</span></div>
+  </div>
+</section>
+
+<!-- 42 QUIZ 2 -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Questions 5–8</span><h2>Quiz · Loading, testing and shipping</h2><p class="subtitle">Final four questions — then see your result.</p></div>
+        <span class="num">QUIZ · 2/2</span>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">5</span>What must a component have for <code>React.lazy</code> to load it?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">A default export</div>
+          <div class="opt">A named export only</div>
+          <div class="opt">A useEffect</div>
+          <div class="opt">A CSS file</div>
+        </div>
+        <div class="expl">Correct. React.lazy expects a module with a default export, and Suspense provides the fallback while it loads.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">6</span>Which test runner is the simpler modern choice for a Vite project?</div>
+        <div class="opts">
+          <div class="opt">Jest</div>
+          <div class="opt" data-correct="true">Vitest</div>
+          <div class="opt">Mocha</div>
+          <div class="opt">Karma</div>
+        </div>
+        <div class="expl">Correct. Vitest integrates with Vite's config and plugin system, while Jest is not directly supported by Vite's plugin system.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">7</span>Which query best reflects how a user finds the Deposit button?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">screen.getByRole("button", { name: "Deposit" })</div>
+          <div class="opt">document.querySelector(".btn-primary")</div>
+          <div class="opt">screen.getByTestId("deposit")</div>
+          <div class="opt">document.getElementById("deposit")</div>
+        </div>
+        <div class="expl">Correct. Querying by role and accessible name reflects what the user sees and stays resilient to refactoring.</div>
+      </div>
+      <div class="quiz-q reveal">
+        <div class="q"><span class="qnum">8</span>Where does Vite place the production build?</div>
+        <div class="opts">
+          <div class="opt" data-correct="true">dist/</div>
+          <div class="opt">src/</div>
+          <div class="opt">public/</div>
+          <div class="opt">node_modules/</div>
+        </div>
+        <div class="expl">Correct. npm run build writes optimized files to dist, which is the output directory to deploy.</div>
+      </div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">42 / 43</span></div>
+  </div>
+</section>
+
+<!-- 43 RESULT -->
+<section class="slide">
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="head-row reveal">
+        <div><span class="kicker"><span class="dot"></span> Result</span><h2>Well done — Day 5 complete</h2><p class="subtitle">You can now optimize, test, build and deploy a React application.</p></div>
+        <span class="num">END · RESULT</span>
+      </div>
+      <div class="sim-card reveal" style="text-align:center;padding:26px">
+        <span class="sim-label">Quiz score</span>
+        <div class="sim-balance" id="finalScore" style="font-size:clamp(20px,2.6vw,30px)">Answer the quiz to see your score.</div>
+        <div class="demo-actions" style="justify-content:center;margin-top:12px">
+          <button class="demo-btn primary" id="resetQuizMain" type="button">↺ Reset quiz</button>
+        </div>
+      </div>
+      <div class="grid g3 reveal" style="margin-top:12px">
+        <div class="card"><div class="ico">01</div><h3>Profile ABC Bank</h3><p>Open React DevTools Profiler, trigger a deposit and identify one unnecessary render.</p></div>
+        <div class="card"><div class="ico" style="background:var(--blue-l);color:var(--blue)">02</div><h3>Add a test</h3><p>Write a Vitest + RTL test for withdrawal validation and one for the empty transaction state.</p></div>
+        <div class="card"><div class="ico" style="background:var(--green-l);color:var(--green)">03</div><h3>Ship it</h3><p>Run the build, let CI pass, deploy to Vercel and refresh a React Router URL.</p></div>
+      </div>
+      <div class="callout green reveal" style="margin-top:12px">Measure before optimizing, test the behavior customers depend on, and automate the release so every deployment is repeatable.</div>
+    </div>
+    <div class="sheet-foot"><span class="brand"><img class="brand-logo" src="assets/koenig-logo.svg" alt="Koenig Solutions"> DAY 5 · PERFORMANCE OPTIMIZATION AND TESTING</span><span class="page-num">43 / 43</span></div>
+  </div>
+</section>
+
+
+</div><!-- /deck -->
+
+<!-- NAVIGATION DOCK -->
+<div class="dock">
+  <button class="nav-btn" id="prev" title="Previous (←)">←</button>
+  <div class="dots" id="dots"></div>
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  <span class="dock-count" id="count">01 / 43</span>
+  <span class="quiz-score" id="quizScore">Quiz 0 / 8</span>
+  <button class="reset-btn" id="resetQuiz" title="Reset quiz answers">↺</button>
+  <button class="nav-btn" id="next" title="Next (→)">→</button>
+  <span class="hint-key"><span class="kbd">←</span> <span class="kbd">→</span> navigate</span>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const countEl = document.getElementById('count');
+  const fill = document.getElementById('progress');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const dotsWrap = document.getElementById('dots');
+
+  slides.forEach((slide, k) => {
+    const pn = slide.querySelector('.page-num');
+    if (pn) pn.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+
+    const b = document.createElement('button');
+    b.className = 'dot-btn';
+    b.title = 'Slide ' + (k + 1);
+    b.addEventListener('click', () => go(k));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dots.forEach((d, k) => d.classList.toggle('active', k === i));
+    countEl.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    fill.style.width = ((i + 1) / slides.length * 100) + '%';
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    const inner = slides[i].querySelector('.sheet-inner');
+    if (inner) inner.scrollTop = 0;
+    updateFinalScore();
+  }
+
+  prev.addEventListener('click', () => go(i - 1));
+  next.addEventListener('click', () => go(i + 1));
+
+  document.addEventListener('keydown', e => {
+    const tag = ((e.target && e.target.tagName) || '').toLowerCase();
+    if (['input', 'textarea', 'button', 'select'].indexOf(tag) !== -1) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(slides.length - 1); }
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.addEventListener('click', () => go(parseInt(el.dataset.goto, 10) - 1));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        go(parseInt(el.dataset.goto, 10) - 1);
+      }
+    });
+  });
+
+  window.copyCode = function (btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    if (!pre) return;
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    }).catch(() => { btn.textContent = 'Select text'; });
+  };
+
+  document.querySelectorAll('.bullets li').forEach(li => {
+    li.tabIndex = 0;
+    li.setAttribute('role', 'checkbox');
+    li.setAttribute('aria-checked', 'false');
+    const toggle = () => {
+      const on = li.classList.toggle('done');
+      li.setAttribute('aria-checked', on ? 'true' : 'false');
+    };
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(); }
+    });
+  });
+
+  /* ---- Quiz ---- */
+  const questions = Array.from(document.querySelectorAll('.quiz-q'));
+  const scoreEl = document.getElementById('quizScore');
+  const finalEl = document.getElementById('finalScore');
+  let score = 0;
+
+  function updateScore() {
+    if (scoreEl) scoreEl.textContent = 'Quiz ' + score + ' / ' + questions.length;
+  }
+
+  function updateFinalScore() {
+    if (!finalEl) return;
+    const answered = questions.filter(q => q.dataset.answered === '1').length;
+    if (!answered) {
+      finalEl.textContent = 'Answer the quiz to see your score.';
+      finalEl.style.fontSize = 'clamp(20px,2.6vw,30px)';
+      return;
+    }
+    finalEl.style.fontSize = 'clamp(24px,3vw,36px)';
+    const suffix = answered === questions.length
+      ? (score === questions.length ? ' · Excellent work!' : score >= 6 ? ' · Good job!' : ' · Review the slides and try again.')
+      : ' (not finished yet)';
+    finalEl.textContent = score + ' / ' + questions.length + suffix;
+  }
+
+  questions.forEach(q => {
+    const opts = Array.from(q.querySelectorAll('.opt'));
+    opts.forEach(opt => {
+      opt.tabIndex = 0;
+      opt.setAttribute('role', 'button');
+      const answer = () => {
+        if (q.dataset.answered === '1') return;
+        q.dataset.answered = '1';
+        if (opt.dataset.correct === 'true') score += 1;
+        opts.forEach(o => {
+          o.classList.add('locked');
+          if (o.dataset.correct === 'true') o.classList.add('correct');
+          else if (o === opt) o.classList.add('wrong');
+          o.setAttribute('aria-disabled', 'true');
+        });
+        const expl = q.querySelector('.expl');
+        if (expl) expl.classList.add('show');
+        updateScore();
+        updateFinalScore();
+      };
+      opt.addEventListener('click', answer);
+      opt.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); answer(); }
+      });
+    });
+  });
+
+  function resetQuiz() {
+    score = 0;
+    questions.forEach(q => {
+      delete q.dataset.answered;
+      const expl = q.querySelector('.expl');
+      if (expl) expl.classList.remove('show');
+      q.querySelectorAll('.opt').forEach(o => {
+        o.classList.remove('correct', 'wrong', 'locked');
+        o.setAttribute('aria-disabled', 'false');
+      });
+    });
+    updateScore();
+    updateFinalScore();
+  }
+
+  const resetBtn = document.getElementById('resetQuiz');
+  if (resetBtn) resetBtn.addEventListener('click', resetQuiz);
+  const resetMain = document.getElementById('resetQuizMain');
+  if (resetMain) resetMain.addEventListener('click', resetQuiz);
+
+  updateScore();
+  go(0);
+})();
+</script>
+</body>
+</html>
